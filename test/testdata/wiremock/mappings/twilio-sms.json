@@ -1,0 +1,39 @@
+{
+  "mappings": [
+    {
+      "name": "Twilio SMS - send message",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/2010-04-01/Accounts/[^/]+/Messages\\.json"
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "sid": "SM{{randomValue length=32 type='ALPHANUMERIC'}}",
+          "status": "queued",
+          "to": "+15005550006",
+          "from": "+15005550001",
+          "body": "Test message",
+          "date_created": "2024-01-01T00:00:00Z",
+          "date_updated": "2024-01-01T00:00:00Z",
+          "date_sent": null,
+          "account_sid": "ACtest",
+          "messaging_service_sid": null,
+          "num_segments": "1",
+          "num_media": "0",
+          "direction": "outbound-api",
+          "api_version": "2010-04-01",
+          "price": null,
+          "price_unit": "USD",
+          "error_code": null,
+          "error_message": null,
+          "uri": "/2010-04-01/Accounts/ACtest/Messages/SMtest.json",
+          "subresource_uris": {}
+        }
+      }
+    }
+  ]
+}

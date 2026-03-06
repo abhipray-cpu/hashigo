@@ -1,0 +1,20 @@
+{
+  "mappings": [
+    {
+      "name": "FCM v1 - send message",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/v1/projects/[^/]+/messages:send"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "name": "projects/test-project/messages/test-message-id"
+        }
+      }
+    }
+  ]
+}

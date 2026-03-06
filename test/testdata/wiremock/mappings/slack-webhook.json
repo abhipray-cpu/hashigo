@@ -1,0 +1,18 @@
+{
+  "mappings": [
+    {
+      "name": "Slack incoming webhook - post message",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/services/.*"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "text/plain"
+        },
+        "body": "ok"
+      }
+    }
+  ]
+}

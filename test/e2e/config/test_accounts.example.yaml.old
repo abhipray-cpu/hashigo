@@ -1,0 +1,917 @@
+# Hashigo Testing Accounts & Credentials Setup Guide
+
+## 📋 Complete Account Inventory for All Channels
+
+**Date**: January 20, 2026  
+**Purpose**: Comprehensive list of all accounts, API keys, and resources needed to test Hashigo's 26 providers across 11 channels.
+
+---
+
+## 🎯 Executive Summary
+
+### Total Requirements:
+- **26 Provider Accounts** across 11 channels
+- **Estimated Cost**: $50-200/month (mostly free tiers available)
+- **Setup Time**: 2-4 hours
+- **Test Resources**: Phone numbers, webhooks, test apps
+
+### Cost Breakdown:
+- **Free**: 15 providers (webhooks, SMTP, most messaging platforms)
+- **Low Cost**: 8 providers ($5-20/month each)
+- **Paid**: 3 providers (SMS/Voice - $10-50/month each)
+
+---
+
+## 📧 1. EMAIL CHANNEL (3 Providers)
+
+### 1.1 SendGrid
+**Account Type**: SendGrid Account  
+**Cost**: Free tier (100 emails/day)  
+**Setup Time**: 5 minutes  
+
+**Required Credentials:**
+```yaml
+sendgrid:
+  api_key: "SG.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"  # API Key from Settings > API Keys
+  from_email: "noreply@yourdomain.com"         # Verified sender email
+```
+
+**Setup Steps:**
+1. Go to [sendgrid.com](https://sendgrid.com)
+2. Sign up for free account
+3. Verify email and domain (optional for testing)
+4. Create API Key with "Full Access" permissions
+5. Note: Free tier allows 100 emails/day
+
+---
+
+### 1.2 AWS SES (Simple Email Service)
+**Account Type**: AWS Account  
+**Cost**: Free tier (62,000 emails/month)  
+**Setup Time**: 15 minutes  
+
+**Required Credentials:**
+```yaml
+ses:
+  access_key_id: "AKIAxxxxxxxxxxxxxxxxxxxx"      # AWS Access Key ID
+  secret_access_key: "xxxxxxxxxxxxxxxxxxxxxxxx" # AWS Secret Access Key
+  region: "us-east-1"                           # AWS Region (e.g., us-east-1)
+  from_email: "noreply@yourdomain.com"          # Verified email in SES
+```
+
+**Setup Steps:**
+1. Go to [aws.amazon.com](https://aws.amazon.com)
+2. Create AWS account (credit card required, but free tier covers testing)
+3. Go to SES console
+4. Verify sender email/domain
+5. Create IAM user with SES permissions
+6. Generate access keys
+
+---
+
+### 1.3 SMTP (Generic)
+**Account Type**: Any SMTP Provider  
+**Cost**: Free (Mailtrap) or $5-15/month  
+**Setup Time**: 5 minutes  
+
+**Required Credentials:**
+```yaml
+smtp:
+  host: "smtp.mailtrap.io"          # SMTP server hostname
+  port: 2525                        # SMTP port (usually 587 or 465)
+  username: "your_username"         # SMTP username
+  password: "your_password"         # SMTP password
+  from_email: "test@hashigo.dev"    # Sender email
+  tls: true                         # Use TLS encryption
+```
+
+**Setup Steps:**
+1. **Option A (Free)**: Use [Mailtrap](https://mailtrap.io)
+   - Sign up for free account
+   - Get SMTP credentials from inbox settings
+
+2. **Option B (Production-like)**: Use Sendinblue, Mailgun, or similar
+   - Sign up and get SMTP credentials
+
+---
+
+## 📱 2. SMS CHANNEL (3 Providers)
+
+### 2.1 Twilio SMS
+**Account Type**: Twilio Account  
+**Cost**: $10-20/month (trial credits + low usage)  
+**Setup Time**: 10 minutes  
+
+**Required Credentials:**
+```yaml
+twilio_sms:
+  account_sid: "ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"  # Account SID
+  auth_token: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"     # Auth Token
+  from_number: "+1234567890"                         # Twilio phone number
+```
+
+**Additional Resources Needed:**
+- 1 Twilio phone number ($1/month)
+
+**Setup Steps:**
+1. Go to [twilio.com](https://twilio.com)
+2. Sign up for trial account (get $15-20 credit)
+3. Buy a phone number ($1/month)
+4. Get Account SID and Auth Token from dashboard
+
+---
+
+### 2.2 Vonage/Nexmo SMS
+**Account Type**: Vonage Account  
+**Cost**: $5-15/month  
+**Setup Time**: 10 minutes  
+
+**Required Credentials:**
+```yaml
+vonage_sms:
+  api_key: "xxxxxxxx"                    # API Key
+  api_secret: "xxxxxxxxxxxxxxxxxxxx"     # API Secret
+  from_number: "+1234567890"             # Virtual number or brand name
+```
+
+**Additional Resources Needed:**
+- 1 virtual number ($2-5/month)
+
+**Setup Steps:**
+1. Go to [vonage.com](https://vonage.com)
+2. Sign up for account
+3. Buy a virtual number
+4. Get API Key and Secret from dashboard
+
+---
+
+### 2.3 Plivo SMS
+**Account Type**: Plivo Account  
+**Cost**: $5-15/month  
+**Setup Time**: 10 minutes  
+
+**Required Credentials:**
+```yaml
+plivo_sms:
+  auth_id: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"    # Auth ID
+  auth_token: "xxxxxxxxxxxxxxxxxxxxxxxxxxxx"   # Auth Token
+  from_number: "+1234567890"                   # Plivo phone number
+```
+
+**Additional Resources Needed:**
+- 1 Plivo phone number ($0.50-2/month)
+
+**Setup Steps:**
+1. Go to [plivo.com](https://plivo.com)
+2. Sign up for account
+3. Buy a phone number
+4. Get Auth ID and Token from dashboard
+
+---
+
+## 📞 3. VOICE CHANNEL (2 Providers)
+
+### 3.1 Twilio Voice
+**Account Type**: Same as Twilio SMS  
+**Cost**: Included with SMS account  
+**Setup Time**: 5 minutes (if SMS account exists)  
+
+**Required Credentials:**
+```yaml
+twilio_voice:
+  account_sid: "ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"  # Same as SMS
+  auth_token: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"     # Same as SMS
+  from_number: "+1234567890"                         # Same phone number as SMS
+```
+
+**Additional Resources Needed:**
+- Same phone number as SMS account
+
+---
+
+### 3.2 Vonage Voice
+**Account Type**: Same as Vonage SMS  
+**Cost**: Included with SMS account  
+**Setup Time**: 5 minutes (if SMS account exists)  
+
+**Required Credentials:**
+```yaml
+vonage_voice:
+  api_key: "xxxxxxxx"                        # Same as SMS
+  api_secret: "xxxxxxxxxxxxxxxxxxxx"          # Same as SMS
+  from_number: "+1234567890"                  # Same number as SMS
+```
+
+**Additional Resources Needed:**
+- Same virtual number as SMS account
+
+---
+
+## 📲 4. PUSH NOTIFICATIONS (3 Providers)
+
+### 4.1 Firebase Cloud Messaging (FCM)
+**Account Type**: Google/Firebase Account  
+**Cost**: Free  
+**Setup Time**: 15 minutes  
+
+**Required Credentials:**
+```yaml
+fcm:
+  project_id: "hashigo-test-project"                    # Firebase project ID
+  service_account_key: "/path/to/service-account.json"  # JSON file path
+  # OR inline credentials:
+  type: "service_account"
+  project_id: "hashigo-test-project"
+  private_key_id: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  private_key: "-----BEGIN PRIVATE KEY-----\n..."
+  client_email: "firebase-adminsdk@hashigo-test.iam.gserviceaccount.com"
+  client_id: "xxxxxxxxxxxxxxxxxxxx"
+  auth_uri: "https://accounts.google.com/o/oauth2/auth"
+  token_uri: "https://oauth2.googleapis.com/token"
+  auth_provider_x509_cert_url: "https://www.googleapis.com/oauth2/v1/certs"
+```
+
+**Additional Resources Needed:**
+- Test device tokens (iOS/Android apps)
+- Firebase project with FCM enabled
+
+**Setup Steps:**
+1. Go to [console.firebase.google.com](https://console.firebase.google.com)
+2. Create new project
+3. Enable Cloud Messaging
+4. Go to Project Settings > Service Accounts
+5. Generate new private key (downloads JSON file)
+
+---
+
+### 4.2 Apple Push Notification Service (APNS)
+**Account Type**: Apple Developer Account  
+**Cost**: $99/year  
+**Setup Time**: 30 minutes  
+
+**Required Credentials:**
+```yaml
+apns:
+  key_id: "ABC123DEF4"                      # Key ID from Apple
+  team_id: "DEF123GHI5"                     # Team ID from Apple
+  bundle_id: "com.hashigo.test"             # App bundle ID
+  private_key: "/path/to/AuthKey_ABC123DEF4.p8"  # Private key file
+  # OR inline:
+  private_key_content: "-----BEGIN PRIVATE KEY-----\n..."
+  environment: "sandbox"                    # "sandbox" or "production"
+```
+
+**Additional Resources Needed:**
+- Apple Developer Program membership ($99/year)
+- Test iOS app
+- Device tokens from test devices
+
+**Setup Steps:**
+1. Join Apple Developer Program ($99/year)
+2. Go to [developer.apple.com](https://developer.apple.com)
+3. Create App ID for push notifications
+4. Create APNS auth key
+5. Download .p8 file
+
+---
+
+### 4.3 Apple Push Notification (Alternative)
+**Account Type**: Same as APNS above  
+**Cost**: Same as APNS  
+**Setup Time**: Same as APNS  
+
+**Note**: This is typically a different implementation of APNS, so same credentials.
+
+---
+
+## 💬 5. WHATSAPP CHANNEL (2 Providers)
+
+### 5.1 Meta WhatsApp Business API
+**Account Type**: Meta Business Account + WhatsApp Business API  
+**Cost**: $15-25/month (after free trial)  
+**Setup Time**: 45 minutes  
+
+**Required Credentials:**
+```yaml
+whatsapp_meta:
+  access_token: "EAAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"  # Permanent access token
+  phone_number_id: "xxxxxxxxxxxxxxxx"                  # WhatsApp phone number ID
+  business_account_id: "xxxxxxxxxxxxxxxx"              # Business account ID
+  app_secret: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"       # App secret (optional)
+```
+
+**Additional Resources Needed:**
+- Facebook Business account
+- WhatsApp Business number ($5-10/month)
+- Meta app approval (may take days)
+
+**Setup Steps:**
+1. Go to [business.facebook.com](https://business.facebook.com)
+2. Create Business account
+3. Apply for WhatsApp Business API
+4. Set up Meta app
+5. Get approved and configure
+
+---
+
+### 5.2 Twilio WhatsApp
+**Account Type**: Same as Twilio SMS  
+**Cost**: Included with SMS account + $0.005/message  
+**Setup Time**: 15 minutes (if SMS account exists)  
+
+**Required Credentials:**
+```yaml
+whatsapp_twilio:
+  account_sid: "ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"    # Same as SMS
+  auth_token: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"       # Same as SMS
+  from_number: "whatsapp:+1234567890"                 # WhatsApp-enabled number
+```
+
+**Additional Resources Needed:**
+- WhatsApp-enabled Twilio number ($1/month additional)
+
+**Setup Steps:**
+1. Use existing Twilio account
+2. Enable WhatsApp on existing number
+3. Configure WhatsApp sandbox (for testing)
+
+---
+
+## 🤖 6. TELEGRAM CHANNEL (2 Providers)
+
+### 6.1 Telegram Telebot
+**Account Type**: Telegram Bot Account  
+**Cost**: Free  
+**Setup Time**: 5 minutes  
+
+**Required Credentials:**
+```yaml
+telegram_telebot:
+  token: "123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11"  # Bot token
+  chat_id: "987654321"                                 # Test chat ID
+```
+
+**Additional Resources Needed:**
+- Telegram account for testing
+- Test group/channel (optional)
+
+**Setup Steps:**
+1. Message [@BotFather](https://t.me/botfather) on Telegram
+2. Use `/newbot` command
+3. Follow instructions to create bot
+4. Get token from BotFather
+5. Message your bot to get chat_id, or create test group
+
+---
+
+### 6.2 Telegram Bot API
+**Account Type**: Same as Telebot above  
+**Cost**: Free  
+**Setup Time**: 5 minutes  
+
+**Note**: This is typically the same as Telebot, just different implementation.
+
+---
+
+## 📢 7. SLACK CHANNEL (2 Providers)
+
+### 7.1 Slack Web API
+**Account Type**: Slack App  
+**Cost**: Free  
+**Setup Time**: 10 minutes  
+
+**Required Credentials:**
+```yaml
+slack_webapi:
+  bot_token: "xoxb-xxxxxxxxxxx-xxxxxxxxxxxxx-xxxxxxxxxxxxxxxxxxxxxxxx"  # Bot token
+  user_token: "xoxp-xxxxxxxxxxx-xxxxxxxxxxxxx-xxxxxxxxxxxxxxxxxxxxxxxx"  # User token (optional)
+  channel: "#general"                          # Default channel
+  team_id: "T1234567890"                       # Workspace ID
+```
+
+**Additional Resources Needed:**
+- Slack workspace (free)
+- Test channels
+
+**Setup Steps:**
+1. Go to [api.slack.com/apps](https://api.slack.com/apps)
+2. Create new app
+3. Add bot scope: `chat:write`
+4. Install app to workspace
+5. Get bot token
+
+---
+
+### 7.2 Slack Webhook
+**Account Type**: Slack Webhook  
+**Cost**: Free  
+**Setup Time**: 5 minutes  
+
+**Required Credentials:**
+```yaml
+slack_webhook:
+  webhook_url: "https://hooks.slack.example.com/services/TEST_PLACEHOLDER"  # Webhook URL
+  channel: "#general"                          # Target channel
+  username: "Hashigo Bot"                      # Bot name (optional)
+```
+
+**Setup Steps:**
+1. Go to Slack workspace
+2. Apps > Add apps > Search for "Incoming WebHooks"
+3. Add to workspace
+4. Choose channel and get webhook URL
+
+---
+
+## 💼 8. MICROSOFT TEAMS CHANNEL (2 Providers)
+
+### 8.1 Teams Web API
+**Account Type**: Microsoft Azure App Registration  
+**Cost**: Free (Azure free tier)  
+**Setup Time**: 20 minutes  
+
+**Required Credentials:**
+```yaml
+teams_webapi:
+  client_id: "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"     # Application ID
+  client_secret: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"     # Client secret
+  tenant_id: "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"     # Tenant ID
+  team_id: "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"       # Team ID
+  channel_id: "19:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx@thread.skype"  # Channel ID
+```
+
+**Additional Resources Needed:**
+- Microsoft 365 developer account (free)
+- Test Teams team/channel
+
+**Setup Steps:**
+1. Go to [portal.azure.com](https://portal.azure.com)
+2. Create free Azure account
+3. Register new app in Azure AD
+4. Add Microsoft Graph permissions
+5. Create client secret
+6. Get tenant ID from Azure AD
+
+---
+
+### 8.2 Teams Webhook
+**Account Type**: Teams Connector  
+**Cost**: Free  
+**Setup Time**: 10 minutes  
+
+**Required Credentials:**
+```yaml
+teams_webhook:
+  webhook_url: "https://outlook.office.com/webhook/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx@xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx/IncomingWebhook/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"  # Webhook URL
+  channel: "General"                           # Channel name
+```
+
+**Setup Steps:**
+1. Go to Teams channel
+2. Click "..." > Connectors
+3. Add "Incoming Webhook"
+4. Configure name and get webhook URL
+
+---
+
+## 🎮 9. DISCORD CHANNEL (2 Providers)
+
+### 9.1 Discord Web API
+**Account Type**: Discord Bot  
+**Cost**: Free  
+**Setup Time**: 10 minutes  
+
+**Required Credentials:**
+```yaml
+discord_webapi:
+  bot_token: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"  # Bot token
+  application_id: "xxxxxxxxxxxxxxxxxxxx"      # Application ID
+  guild_id: "xxxxxxxxxxxxxxxxxxxx"            # Server ID
+  channel_id: "xxxxxxxxxxxxxxxxxxxx"          # Channel ID
+```
+
+**Additional Resources Needed:**
+- Discord server (free)
+- Test channels
+
+**Setup Steps:**
+1. Go to [discord.com/developers](https://discord.com/developers)
+2. Create new application
+3. Go to Bot section, create bot
+4. Copy bot token
+5. Invite bot to your server with proper permissions
+
+---
+
+### 9.2 Discord Webhook
+**Account Type**: Discord Webhook  
+**Cost**: Free  
+**Setup Time**: 5 minutes  
+
+**Required Credentials:**
+```yaml
+discord_webhook:
+  webhook_url: "https://discord.com/api/webhooks/xxxxxxxxxxxxxxxxxxx/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"  # Webhook URL
+  channel_id: "xxxxxxxxxxxxxxxxxxxx"          # Channel ID
+  username: "Hashigo Bot"                     # Bot name (optional)
+```
+
+**Setup Steps:**
+1. Go to Discord channel settings
+2. Go to Integrations > Webhooks
+3. Create new webhook
+4. Copy webhook URL
+
+---
+
+## 📱 10. IN-APP CHANNEL (3 Providers)
+
+### 10.1 Pusher
+**Account Type**: Pusher Account  
+**Cost**: Free tier (200k messages/day)  
+**Setup Time**: 5 minutes  
+
+**Required Credentials:**
+```yaml
+inapp_pusher:
+  app_id: "xxxxxxx"                          # App ID
+  key: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"     # App Key
+  secret: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"  # App Secret
+  cluster: "us2"                             # Cluster (us2, eu, ap1, etc.)
+```
+
+**Setup Steps:**
+1. Go to [pusher.com](https://pusher.com)
+2. Sign up for free account
+3. Create new app
+4. Get app credentials
+
+---
+
+### 10.2 WebSocket (Internal)
+**Account Type**: None (internal implementation)  
+**Cost**: Free  
+**Setup Time**: 5 minutes  
+
+**Required Credentials:**
+```yaml
+inapp_websocket:
+  server_url: "ws://localhost:8080"           # WebSocket server URL
+  api_key: "your-api-key"                     # Optional authentication
+```
+
+**Note**: This is typically an internal WebSocket server you set up.
+
+---
+
+### 10.3 Ably
+**Account Type**: Ably Account  
+**Cost**: Free tier (6 million messages/month)  
+**Setup Time**: 5 minutes  
+
+**Required Credentials:**
+```yaml
+inapp_ably:
+  api_key: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"  # API Key
+  channel: "hashigo-notifications"            # Default channel
+```
+
+**Setup Steps:**
+1. Go to [ably.com](https://ably.com)
+2. Sign up for free account
+3. Get API key from dashboard
+
+---
+
+## 🔗 11. WEBHOOK CHANNEL (2 Providers)
+
+### 11.1 Standard HTTP Webhook
+**Account Type**: None (uses external services)  
+**Cost**: Free  
+**Setup Time**: 2 minutes  
+
+**Required Credentials:**
+```yaml
+webhook_standard:
+  test_url: "https://webhook.site/your-unique-id"  # From webhook.site
+  # OR
+  test_url: "https://requestbin.com/r/your-bin-id" # From requestbin.com
+  # OR
+  test_url: "https://httpbin.org/post"             # Public test endpoint
+```
+
+**Setup Steps:**
+1. Go to [webhook.site](https://webhook.site) (recommended)
+2. Copy the unique URL
+3. Use for testing
+
+---
+
+### 11.2 Signed Webhook
+**Account Type**: Same as Standard  
+**Cost**: Free  
+**Setup Time**: 2 minutes  
+
+**Additional Credentials:**
+```yaml
+webhook_signed:
+  test_url: "https://webhook.site/your-unique-id"  # Same as standard
+  secret: "your-webhook-secret"                    # Secret for HMAC signing
+```
+
+---
+
+## 📋 SUMMARY & COST ANALYSIS
+
+### By Cost Category:
+
+#### FREE ($0/month - 15 providers):
+- SendGrid (100 emails/day)
+- AWS SES (62k emails/month)
+- SMTP (Mailtrap)
+- FCM
+- Telegram (both)
+- Slack (both)
+- Teams Webhook
+- Discord (both)
+- Pusher (200k messages/day)
+- Ably (6M messages/month)
+- Webhooks (both)
+
+#### LOW COST ($1-20/month - 8 providers):
+- Twilio SMS ($10-20 + phone number)
+- Vonage SMS ($5-15 + virtual number)
+- Plivo SMS ($5-15 + phone number)
+- Twilio Voice (included with SMS)
+- Vonage Voice (included with SMS)
+- WhatsApp Twilio (included with SMS)
+- Teams Web API (Azure free tier)
+- APNS ($99/year developer fee)
+
+#### HIGHER COST ($15-100/month - 3 providers):
+- Meta WhatsApp ($15-25/month)
+- APNS (Apple Developer $99/year)
+- Additional phone numbers ($1-10/month each)
+
+### Total Estimated Monthly Cost: $50-200
+- **Free**: 15 providers
+- **Low**: ~$30-50/month for 8 providers
+- **High**: ~$20-150/month for 3 providers
+
+---
+
+## 🛠️ SETUP CHECKLIST
+
+### Pre-Setup:
+- [ ] Create accounts for all providers above
+- [ ] Gather all API keys and credentials
+- [ ] Set up test phone numbers where needed
+- [ ] Create test channels/groups on messaging platforms
+- [ ] Set up webhook endpoints
+
+### Test Configuration:
+- [ ] Create `test/e2e/config/test_accounts.yaml`
+- [ ] Fill in all credentials
+- [ ] Test each provider individually first
+- [ ] Run E2E tests per channel
+
+### Resources Needed:
+- [ ] 3-5 phone numbers ($5-15/month total)
+- [ ] Test email addresses
+- [ ] Webhook testing endpoints
+- [ ] Test apps for push notifications
+- [ ] Test servers/channels for messaging platforms
+
+---
+
+## ⚠️ IMPORTANT NOTES
+
+### Phone Numbers:
+- Need 3-5 different phone numbers for SMS/Voice testing
+- Can reuse numbers across providers where possible
+- Consider using virtual numbers for testing
+
+### Free Tiers:
+- Most providers have generous free tiers for testing
+- Monitor usage to avoid unexpected charges
+- Set up billing alerts
+
+### Security:
+- Never commit real credentials to git
+- Use `.gitignore` for credential files
+- Rotate test credentials regularly
+- Use restricted API keys when possible
+
+### Testing Strategy:
+- Start with free providers (webhooks, email, messaging)
+- Add paid providers gradually
+- Test one channel at a time
+- Use sandbox/test modes where available
+
+---
+
+## 📞 SUPPORT & RESOURCES
+
+### Quick Setup Resources:
+- **Webhook Testing**: [webhook.site](https://webhook.site)
+- **Email Testing**: [mailtrap.io](https://mailtrap.io)
+- **Phone Numbers**: Search for "virtual phone numbers" or "DID numbers"
+
+### Provider Documentation:
+- **Twilio**: [twilio.com/docs](https://twilio.com/docs)
+- **Vonage**: [developer.vonage.com](https://developer.vonage.com)
+- **SendGrid**: [docs.sendgrid.com](https://docs.sendgrid.com)
+- **Firebase**: [firebase.google.com/docs](https://firebase.google.com/docs)
+
+---
+
+**Ready to start?** Begin with free providers and gradually add paid ones as needed.
+
+**Total Setup Time**: 2-4 hours  
+**Monthly Cost**: $50-200 (mostly optional paid providers)  
+**Test Coverage**: All 26 providers across 11 channels
+
+---
+
+# ===================================================================
+# YAML CONFIGURATION TEMPLATE
+# Copy the template below to create your test_accounts.yaml file
+# ===================================================================
+
+# Hashigo E2E Test Accounts Configuration
+# Copy this template and fill in your actual credentials
+# NEVER commit test_accounts.yaml to git - it contains sensitive information
+
+email:
+  sendgrid:
+    api_key: "SG.your-sendgrid-api-key-here"
+    from_email: "test@yourdomain.com"
+
+  ses:
+    access_key_id: "AKIAIOSFODNN7EXAMPLE"
+    secret_access_key: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+    region: "us-east-1"
+    from_email: "test@yourdomain.com"
+
+  smtp:
+    host: "smtp.mailtrap.io"
+    port: 2525
+    username: "your-mailtrap-username"
+    password: "your-mailtrap-password"
+    from_email: "test@hashigo.dev"
+
+sms:
+  twilio:
+    account_sid: "ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    auth_token: "your-twilio-auth-token"
+    from_number: "+1234567890"
+
+  nexmo:
+    api_key: "your-vonage-api-key"
+    api_secret: "your-vonage-api-secret"
+    from_number: "+1234567890"
+
+  plivo:
+    auth_id: "your-plivo-auth-id"
+    auth_token: "your-plivo-auth-token"
+    from_number: "+1234567890"
+
+voice:
+  twilio:
+    account_sid: "ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    auth_token: "your-twilio-auth-token"
+    from_number: "+1234567890"
+
+  vonage:
+    api_key: "your-vonage-api-key"
+    api_secret: "your-vonage-api-secret"
+    from_number: "+1234567890"
+
+push_message:
+  fcm:
+    service_account_file: "/path/to/firebase-service-account.json"
+
+  apns:
+    key_id: "ABC123DEF4"
+    team_id: "DEF123GHI5"
+    bundle_id: "com.hashigo.test"
+    private_key_file: "/path/to/AuthKey_ABC123DEF4.p8"
+    environment: "sandbox"
+
+  apn:
+    key_id: "ABC123DEF4"
+    team_id: "DEF123GHI5"
+    bundle_id: "com.hashigo.test"
+    private_key_file: "/path/to/AuthKey_ABC123DEF4.p8"
+    environment: "sandbox"
+
+whatsapp:
+  meta:
+    access_token: "EAAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    phone_number_id: "your-phone-number-id"
+    business_account_id: "your-business-account-id"
+    app_secret: "your-app-secret"
+
+  twilio:
+    account_sid: "ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    auth_token: "your-twilio-auth-token"
+    from_number: "whatsapp:+1234567890"
+
+telegram:
+  telebot:
+    token: "123456789:ABCdefGHIjklMNOpqrsTUVwxyz123456789"
+    chat_id: "987654321"
+
+  botapi:
+    token: "123456789:ABCdefGHIjklMNOpqrsTUVwxyz123456789"
+    chat_id: "987654321"
+
+slack:
+  webapi:
+    bot_token: "xoxb-xxxxxxxxxxx-xxxxxxxxxxxxx-xxxxxxxxxxxxxxxxxxxxxxxx"
+    user_token: "xoxp-xxxxxxxxxxx-xxxxxxxxxxxxx-xxxxxxxxxxxxxxxxxxxxxxxx"
+    channel: "#general"
+    team_id: "T1234567890"
+
+  webhook:
+    webhook_url: "https://hooks.slack.example.com/services/TEST_PLACEHOLDER"
+    channel: "#general"
+    username: "Hashigo Test Bot"
+
+teams:
+  webapi:
+    client_id: "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+    client_secret: "your-client-secret"
+    tenant_id: "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+    team_id: "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+    channel_id: "19:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx@thread.skype"
+
+  webhook:
+    webhook_url: "https://outlook.office.com/webhook/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx@xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx/IncomingWebhook/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+    channel: "General"
+
+discord:
+  webapi:
+    bot_token: "your-bot-token-here"
+    application_id: "your-application-id"
+    guild_id: "your-server-id"
+    channel_id: "your-channel-id"
+
+  webhook:
+    webhook_url: "https://discord.com/api/webhooks/xxxxxxxxxxxxxxxxxxx/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    channel_id: "your-channel-id"
+    username: "Hashigo Test Bot"
+
+inapp:
+  pusher:
+    app_id: "1234567"
+    key: "xxxxxxxxxxxxxxxxxxxx"
+    secret: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    cluster: "us2"
+
+  websocket:
+    server_url: "ws://localhost:8080"
+    api_key: "your-optional-api-key"
+
+  ably:
+    api_key: "your-ably-api-key-here"
+    channel: "hashigo-test-notifications"
+
+webhook:
+  standard:
+    test_url: "https://webhook.site/your-unique-id"
+
+  signed:
+    test_url: "https://webhook.site/your-unique-id"
+    secret: "your-webhook-secret-for-hmac"
+
+# Test settings
+test_settings:
+  timeout_seconds: 30
+  skip_expensive_providers: false
+  test_phone_numbers:
+    - "+1234567890"
+    - "+1987654321"
+  test_emails:
+    - "test1@hashigo.dev"
+    - "test2@hashigo.dev"
+  rate_limit_rpm: 10
+
+# Setup checklist - mark as true when completed
+setup_checklist:
+  email_providers: false
+  sms_providers: false
+  voice_providers: false
+  push_providers: false
+  whatsapp_providers: false
+  telegram_providers: false
+  slack_providers: false
+  teams_providers: false
+  discord_providers: false
+  inapp_providers: false
+  webhook_providers: false
+  phone_numbers: false
+  webhooks: false
+  credentials_validated: false
+</content>
+<parameter name="filePath">/Users/puttanpal/projects/libraries/hashigo/docs/TEST_ACCOUNTS_SETUP.md

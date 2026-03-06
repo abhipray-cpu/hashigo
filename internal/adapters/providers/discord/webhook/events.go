@@ -1,0 +1,175 @@
+package webhook
+
+import (
+	"encoding/json"
+	"fmt"
+	"time"
+
+	"github.com/abhipray-cpu/hashigo/pkg/domain"
+)
+
+// DiscordMessage represents a Discord webhook message payload.
+type DiscordMessage struct {
+	Content   string         `json:"content,omitempty"`
+	Username  string         `json:"username,omitempty"`
+	AvatarURL string         `json:"avatar_url,omitempty"`
+	TTS       bool           `json:"tts,omitempty"`
+	Embeds    []DiscordEmbed `json:"embeds,omitempty"`
+}
+
+// DiscordEmbed represents a Discord embed object.
+// Discord embeds support rich formatting for messages.
+type DiscordEmbed struct {
+	Title       string              `json:"title,omitempty"`
+	Description string              `json:"description,omitempty"`
+	URL         string              `json:"url,omitempty"`
+	Color       int                 `json:"color,omitempty"`
+	Timestamp   string              `json:"timestamp,omitempty"`
+	Footer      *DiscordEmbedFooter `json:"footer,omitempty"`
+	Author      *DiscordEmbedAuthor `json:"author,omitempty"`
+	Fields      []DiscordEmbedField `json:"fields,omitempty"`
+}
+
+// DiscordEmbedFooter represents the footer of a Discord embed.
+type DiscordEmbedFooter struct {
+	Text    string `json:"text"`
+	IconURL string `json:"icon_url,omitempty"`
+}
+
+// DiscordEmbedAuthor represents the author of a Discord embed.
+type DiscordEmbedAuthor struct {
+	Name    string `json:"name"`
+	URL     string `json:"url,omitempty"`
+	IconURL string `json:"icon_url,omitempty"`
+}
+
+// DiscordEmbedField represents a field in a Discord embed.
+type DiscordEmbedField struct {
+	Name   string `json:"name"`
+	Value  string `json:"value"`
+	Inline bool   `json:"inline,omitempty"`
+}
+
+// NewDiscordMessage creates a Discord webhook message from a notification.
+func NewDiscordMessage(notification *domain.Notification, config *Config) (*DiscordMessage, error) {
+	if notification == nil {
+		return nil, fmt.Errorf("notification cannot be nil")
+	}
+
+	msg := &DiscordMessage{
+		Username:  config.Username,
+		AvatarURL: config.AvatarURL,
+	}
+
+	// If subject exists, use embeds for better formatting
+	if notification.Subject != "" {
+		embed := DiscordEmbed{
+			Title:       notification.Subject,
+			Description: notification.Body,
+			Color:       getColorForPriority(notification.Priority),
+			Timestamp:   notification.CreatedAt.Format(time.RFC3339),
+			Footer: &DiscordEmbedFooter{
+				Text: "Hashigo Notification",
+			},
+		}
+
+		// Add metadata as fields if present
+		if len(notification.Metadata) > 0 {
+			fields := make([]DiscordEmbedField, 0, len(notification.Metadata))
+			for key, value := range notification.Metadata {
+				fields = append(fields, DiscordEmbedField{
+					Name:   key,
+					Value:  value,
+					Inline: true,
+				})
+			}
+			embed.Fields = fields
+		}
+
+		msg.Embeds = []DiscordEmbed{embed}
+		// Set content as fallback for notifications
+		msg.Content = fmt.Sprintf("**%s**\n%s", notification.Subject, notification.Body)
+	} else {
+		// Simple message without embeds
+		msg.Content = notification.Body
+	}
+
+	return msg, nil
+}
+
+// getColorForPriority returns a Discord embed color based on priority.
+// Discord colors are decimal representations of hex colors.
+func getColorForPriority(priority domain.Priority) int {
+	switch priority {
+	case domain.PriorityHigh:
+		return 0xFF0000 // Red
+	case domain.PriorityMedium:
+		return 0xFFA500 // Orange
+	case domain.PriorityLow:
+		return 0x36A64F // Green
+	default:
+		return 0x808080 // Gray
+	}
+}
+
+// ToJSON serializes the message to JSON.
+func (m *DiscordMessage) ToJSON() ([]byte, error) {
+	return json.Marshal(m)
+}
+
+// Validate validates the Discord message.
+func (m *DiscordMessage) Validate() error {
+	if m.Content == "" && len(m.Embeds) == 0 {
+		return fmt.Errorf("message must have content or embeds")
+	}
+
+	// Validate Discord limits
+	if len(m.Content) > 2000 {
+		return fmt.Errorf("content exceeds 2000 characters")
+	}
+
+	if len(m.Embeds) > 10 {
+		return fmt.Errorf("message cannot have more than 10 embeds")
+	}
+
+	// Validate each embed
+	for i, embed := range m.Embeds {
+		if err := validateEmbed(&embed); err != nil {
+			return fmt.Errorf("embed %d: %w", i, err)
+		}
+	}
+
+	return nil
+}
+
+// validateEmbed validates a single Discord embed.
+func validateEmbed(embed *DiscordEmbed) error {
+	if embed.Title != "" && len(embed.Title) > 256 {
+		return fmt.Errorf("title exceeds 256 characters")
+	}
+
+	if embed.Description != "" && len(embed.Description) > 4096 {
+		return fmt.Errorf("description exceeds 4096 characters")
+	}
+
+	if len(embed.Fields) > 25 {
+		return fmt.Errorf("embed cannot have more than 25 fields")
+	}
+
+	for i, field := range embed.Fields {
+		if field.Name == "" {
+			return fmt.Errorf("field %d: name is required", i)
+		}
+		if len(field.Name) > 256 {
+			return fmt.Errorf("field %d: name exceeds 256 characters", i)
+		}
+		if field.Value == "" {
+			return fmt.Errorf("field %d: value is required", i)
+		}
+		if len(field.Value) > 1024 {
+			return fmt.Errorf("field %d: value exceeds 1024 characters", i)
+		}
+	}
+
+	return nil
+}

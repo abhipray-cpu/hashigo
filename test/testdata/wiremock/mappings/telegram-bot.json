@@ -1,0 +1,29 @@
+{
+  "mappings": [
+    {
+      "name": "Telegram Bot API - sendMessage",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/bot[^/]+/sendMessage"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "ok": true,
+          "result": {
+            "message_id": 1,
+            "date": 1704067200,
+            "text": "Test message",
+            "chat": {
+              "id": 123456789,
+              "type": "private"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

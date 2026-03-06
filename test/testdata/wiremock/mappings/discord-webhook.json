@@ -1,0 +1,15 @@
+{
+  "mappings": [
+    {
+      "name": "Discord webhook - execute",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/api/webhooks/.*"
+      },
+      "response": {
+        "status": 204,
+        "body": ""
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "mappings": [
+    {
+      "name": "Nexmo SMS - send message",
+      "request": {
+        "method": "POST",
+        "url": "/sms/json"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "message-count": "1",
+          "messages": [
+            {
+              "to": "15005550006",
+              "message-id": "0C000000D01A0001",
+              "status": "0",
+              "remaining-balance": "14.53620000",
+              "message-price": "0.03330000",
+              "network": "310010"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "mappings": [
+    {
+      "name": "SendGrid send email - success",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/v3/mail/send"
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "X-Message-Id": "test-message-id-{{randomValue length=12 type='ALPHANUMERIC'}}"
+        },
+        "body": ""
+      }
+    }
+  ]
+}
