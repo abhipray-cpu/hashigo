@@ -150,7 +150,7 @@ func TestValidateBotToken(t *testing.T) {
 		},
 		{
 			name:     "token with only one dot",
-			botToken: "dGVzdA.fakeTimestampB.fakeHmacSignatureTestingOnlyBBBBB",
+			botToken: "dGVzdA.onlyOneDotXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
 			wantErr:  true,
 			errMsg:   "format is invalid",
 		},
