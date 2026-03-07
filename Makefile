@@ -53,22 +53,24 @@ test-unit:
 
 ## test-containers-up: Start test containers (Redis, MailHog, WireMock, webhook-receiver)
 test-containers-up:
-        @echo "$(COLOR_GREEN)Starting test containers...$(COLOR_RESET)"
-        @docker compose -f docker-compose.test.yml up -d --wait
-        @echo "$(COLOR_GREEN)✓ Test containers ready$(COLOR_RESET)"
+	@echo "$(COLOR_GREEN)Starting test containers...$(COLOR_RESET)"
+	@docker compose -f docker-compose.test.yml up -d --wait
+	@echo "$(COLOR_GREEN)✓ Test containers ready$(COLOR_RESET)"
 
 ## test-containers-down: Stop and remove test containers
 test-containers-down:
-        @echo "$(COLOR_GREEN)Stopping test containers...$(COLOR_RESET)"
-        @docker compose -f docker-compose.test.yml down -v
-        @echo "$(COLOR_GREEN)✓ Test containers stopped$(COLOR_RESET)"
+	@echo "$(COLOR_GREEN)Stopping test containers...$(COLOR_RESET)"
+	@docker compose -f docker-compose.test.yml down -v
+	@echo "$(COLOR_GREEN)✓ Test containers stopped$(COLOR_RESET)"
 
 ## test-integration: Run integration tests (requires containers)
 test-integration: test-containers-up
-        @echo "$(COLOR_GREEN)Running integration tests...$(COLOR_RESET)"
-        @$(GOTEST) -v -count=1 ./test/integration/...
-        @$(GOTEST) -v -count=1 -run Integration ./internal/...
-        @echo "$(COLOR_GREEN)✓ Integration tests passed$(COLOR_RESET)"## test-e2e: Run end-to-end tests
+	@echo "$(COLOR_GREEN)Running integration tests...$(COLOR_RESET)"
+	@$(GOTEST) -v -count=1 ./test/integration/...
+	@$(GOTEST) -v -count=1 -run Integration ./internal/...
+	@echo "$(COLOR_GREEN)✓ Integration tests passed$(COLOR_RESET)"
+
+## test-e2e: Run end-to-end tests
 test-e2e:
 	@echo "$(COLOR_GREEN)Running E2E tests...$(COLOR_RESET)"
 	@if [ -f "test/e2e/config/test_accounts.yaml" ]; then \
