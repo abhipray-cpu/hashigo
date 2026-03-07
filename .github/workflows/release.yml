@@ -36,21 +36,26 @@ jobs:
           REPO="${{ github.repository }}"
           echo "Checking CI status for commit $SHA on $REPO …"
 
-          # Poll up to 20 minutes (120 × 10s) for the CI workflow to complete
+          # Poll up to 20 minutes (120 × 10s) for the CI workflow specifically.
+          # We filter by the workflow named "CI" to avoid a deadlock where the
+          # Release workflow's own check-suite (still in_progress) prevents
+          # all(.[]; .conclusion == "success") from ever being true.
           for i in $(seq 1 120); do
             STATUS=$(gh api \
               "repos/${REPO}/commits/${SHA}/check-suites" \
-              --jq '[.check_suites[] | select(.app.slug == "github-actions")]
+              --jq '[.check_suites[]
+                      | select(.app.slug == "github-actions")
+                      | select(.name == "CI")]
                     | if length == 0 then "pending"
                       elif all(.[]; .conclusion == "success") then "success"
                       elif any(.[]; .conclusion == "failure" or .conclusion == "cancelled") then "failure"
                       else "pending" end')
             echo "  Attempt $i/120 — CI status: $STATUS"
             if [ "$STATUS" = "success" ]; then
-              echo "✅ All CI checks passed — proceeding with release"
+              echo "✅ CI workflow passed — proceeding with release"
               exit 0
             elif [ "$STATUS" = "failure" ]; then
-              echo "❌ CI checks failed — release blocked"
+              echo "❌ CI workflow failed — release blocked"
               exit 1
             fi
             sleep 10
