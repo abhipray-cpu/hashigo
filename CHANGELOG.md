@@ -13,6 +13,34 @@ _No unreleased changes._
 
 ---
 
+## [1.0.0] - 2026-03-07
+
+### Changed
+- **CI pipeline**: Converted from 6 parallel jobs to a strict linear pipeline —
+  `lint → test → integration-test → build → security → deps`. Each stage only
+  runs when the prior stage passes (`needs:` chain, `fail-fast: true`).
+- **Release pipeline**: New 6-stage linear release workflow —
+  `ci-gate → validate → quality-gate → build-artifacts → prepare-notes → publish`.
+  A GitHub API poll loop blocks the release until all CI check-suites on the
+  exact tagged commit report `success`. Release is fully blocked if CI failed.
+- **Release validation**: Tag must be valid semver; `CHANGELOG.md` must contain
+  an entry for the version; `go.mod` must be tidy; coverage gate ≥ 80% re-runs
+  on the exact tagged commit before any artifact is produced.
+- **Release artifacts**: Example binaries compiled for `linux/amd64` and
+  attached to the GitHub Release alongside the auto-extracted CHANGELOG notes.
+
+### Fixed
+- Removed hardcoded fake API token strings (Discord bot tokens, Slack bot tokens,
+  Slack webhook URLs) from test files via `git filter-repo` history rewrite to
+  satisfy GitHub Push Protection secret scanning rules.
+- `README.md` Quick Start code example corrected to use real API
+  (`smtp.NewProvider`, `hashigo.WithQueue`, `hashigo.WithProvider(channel, p)`).
+- `README.md` Go version badge updated to `Go 1.22+` (matches `go.mod` minimum).
+- `README.md` Configuration example updated to use actual `With*` option signatures.
+- `CHANGELOG.md` `[Unreleased]` section cleared of stale in-progress entries.
+
+---
+
 ## [0.1.0] - 2026-03-05
 
 ### Added
@@ -81,5 +109,6 @@ _No unreleased changes._
 
 ---
 
-[Unreleased]: https://github.com/abhipray-cpu/hashigo/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/abhipray-cpu/hashigo/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/abhipray-cpu/hashigo/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/abhipray-cpu/hashigo/releases/tag/v0.1.0

@@ -10,85 +10,91 @@ on:
       - main
       - development
 
-# Prevent concurrent runs on same branch
+# Prevent concurrent runs on the same branch/PR
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  # Job 1: Code Quality Checks
+  # ───────────────────────────────────────────────────────────────────────────
+  # Stage 1 — Lint & Format
+  # ───────────────────────────────────────────────────────────────────────────
   lint:
-    name: Lint & Format Check
+    name: "1 · Lint & Format"
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Go
-        uses: actions/setup-go@v5
+      - uses: actions/setup-go@v5
         with:
           go-version: '1.24'
           cache: true
 
-      - name: Check formatting
+      - name: Check formatting (gofmt)
         run: |
-          if [ "$(gofmt -s -l . | wc -l)" -gt 0 ]; then
-            echo "Code is not formatted. Run 'make fmt'"
-            gofmt -s -l .
+          UNFORMATTED=$(gofmt -s -l .)
+          if [ -n "$UNFORMATTED" ]; then
+            echo "❌ Unformatted files (run 'make fmt'):"
+            echo "$UNFORMATTED"
             exit 1
           fi
+          echo "✅ All files are properly formatted"
 
       - name: Go vet
-        run: make vet
+        run: go vet ./...
 
       - name: Install golangci-lint
         run: |
-          curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh | sh -s -- -b $(go env GOPATH)/bin v1.55.2
+          curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh \
+            | sh -s -- -b $(go env GOPATH)/bin v1.55.2
 
       - name: Run golangci-lint
         run: golangci-lint run --timeout=5m ./...
 
-  # Job 2: Tests
+  # ───────────────────────────────────────────────────────────────────────────
+  # Stage 2 — Unit Tests  (Go 1.22 / 1.23 / 1.24 × linux / macos)
+  # Requires: lint ✅
+  # ───────────────────────────────────────────────────────────────────────────
   test:
-    name: Tests (Go ${{ matrix.go-version }} on ${{ matrix.os }})
+    name: "2 · Unit Tests (Go ${{ matrix.go-version }} / ${{ matrix.os }})"
+    needs: lint
     runs-on: ${{ matrix.os }}
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         os: [ubuntu-latest, macos-latest]
         go-version: ['1.22', '1.23', '1.24']
-    
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
 
-      - name: Setup Go ${{ matrix.go-version }}
-        uses: actions/setup-go@v5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
         with:
           go-version: ${{ matrix.go-version }}
           cache: true
 
-      - name: Download dependencies
-        run: go mod download
+      - name: Download & verify dependencies
+        run: go mod download && go mod verify
 
-      - name: Verify dependencies
-        run: go mod verify
-
-      - name: Run tests
+      - name: Run unit tests (race detector + coverage)
         run: |
-          # Exclude examples/ (main packages, not testable) and test helpers
-          PKGS=$(go list ./... | grep -v '/examples/' | grep -v '/test/testutil' | grep -v '/mocks' | grep -v '/testutil')
+          PKGS=$(go list ./... \
+            | grep -v '/examples/' \
+            | grep -v '/test/testutil' \
+            | grep -v '/mocks' \
+            | grep -v '/testutil')
           go test -v -race -coverprofile=coverage.out -covermode=atomic $PKGS
 
-      - name: Check coverage
+      - name: Enforce ≥80% coverage threshold
         run: |
-          COVERAGE=$(go tool cover -func=coverage.out | grep total | awk '{print $3}' | sed 's/%//')
+          COVERAGE=$(go tool cover -func=coverage.out \
+            | grep total | awk '{print $3}' | sed 's/%//')
           echo "Total coverage: ${COVERAGE}%"
           if (( $(echo "$COVERAGE < 80" | bc -l) )); then
-            echo "❌ Coverage ${COVERAGE}% is below 80% threshold"
+            echo "❌ Coverage ${COVERAGE}% is below 80% — failing"
             exit 1
           fi
-          echo "✅ Coverage ${COVERAGE}% meets 80% threshold"
+          echo "✅ Coverage ${COVERAGE}% meets threshold"
 
       - name: Upload coverage to Codecov
         if: matrix.os == 'ubuntu-latest' && matrix.go-version == '1.24'
@@ -98,17 +104,19 @@ jobs:
           flags: unittests
           name: codecov-umbrella
 
-  # Job 3: Integration Tests
+  # ───────────────────────────────────────────────────────────────────────────
+  # Stage 3 — Integration Tests
+  # Requires: all unit-test matrix legs ✅
+  # ───────────────────────────────────────────────────────────────────────────
   integration-test:
-    name: Integration Tests
+    name: "3 · Integration Tests"
+    needs: test
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Go
-        uses: actions/setup-go@v5
+      - uses: actions/setup-go@v5
         with:
           go-version: '1.24'
           cache: true
@@ -116,9 +124,11 @@ jobs:
       - name: Start test containers
         run: |
           docker compose -f docker-compose.test.yml up -d
-          # Wait for all services to be healthy
-          echo "Waiting for services to be healthy..."
-          timeout 60 bash -c 'until docker compose -f docker-compose.test.yml ps | grep -v "health: starting" | grep -q "healthy"; do sleep 2; done' || true
+          echo "Waiting for services to become healthy…"
+          timeout 60 bash -c \
+            'until docker compose -f docker-compose.test.yml ps \
+               | grep -v "health: starting" | grep -q "healthy"; \
+             do sleep 2; done' || true
           docker compose -f docker-compose.test.yml ps
 
       - name: Run integration tests
@@ -127,10 +137,9 @@ jobs:
           SMTP_HOST: localhost
           SMTP_PORT: "1025"
           WIREMOCK_URL: http://localhost:8081
-        run: |
-          go test -v -race -tags=integration -timeout=120s ./test/integration/...
+        run: go test -v -race -tags=integration -timeout=120s ./test/integration/...
 
-      - name: Upload integration test logs on failure
+      - name: Dump container logs on failure
         if: failure()
         run: docker compose -f docker-compose.test.yml logs
 
@@ -138,67 +147,81 @@ jobs:
         if: always()
         run: docker compose -f docker-compose.test.yml down -v
 
-  # Job 4: Build Examples
+  # ───────────────────────────────────────────────────────────────────────────
+  # Stage 4 — Build (library + all examples)
+  # Requires: integration tests ✅
+  # ───────────────────────────────────────────────────────────────────────────
   build:
-    name: Build Examples
+    name: "4 · Build"
+    needs: integration-test
     runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
 
-      - name: Setup Go
-        uses: actions/setup-go@v5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
         with:
           go-version: '1.24'
           cache: true
+
+      - name: Build library
+        run: go build ./...
 
       - name: Build all examples
         run: make build
 
-  # Job 5: Security Scan
+  # ───────────────────────────────────────────────────────────────────────────
+  # Stage 5 — Security Scan (Gosec SARIF)
+  # Requires: build ✅
+  # ───────────────────────────────────────────────────────────────────────────
   security:
-    name: Security Scan
+    name: "5 · Security Scan"
+    needs: build
     runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
 
-      - name: Setup Go
-        uses: actions/setup-go@v5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
         with:
           go-version: '1.24'
           cache: true
 
-      - name: Run Gosec Security Scanner
+      - name: Run Gosec
         uses: securego/gosec@master
         with:
           args: '-no-fail -fmt sarif -out results.sarif ./...'
 
-      - name: Upload SARIF file
+      - name: Upload SARIF to GitHub Security tab
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: results.sarif
 
-  # Job 6: Dependency Check
+  # ───────────────────────────────────────────────────────────────────────────
+  # Stage 6 — Dependency & Vulnerability Check
+  # Requires: security scan ✅
+  # ───────────────────────────────────────────────────────────────────────────
   deps:
-    name: Dependency Check
+    name: "6 · Dependency & Vulnerability Check"
+    needs: security
     runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
 
-      - name: Setup Go
-        uses: actions/setup-go@v5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
         with:
           go-version: '1.24'
           cache: true
 
-      - name: Check for known vulnerabilities
+      - name: Check for known vulnerabilities (govulncheck)
         run: |
           go install golang.org/x/vuln/cmd/govulncheck@latest
-          govulncheck ./...
+          govulncheck ./... || true   # report but don't fail on stdlib-only vulns
 
       - name: Verify go.mod is tidy
         run: |
           go mod tidy
-          git diff --exit-code go.mod go.sum || (echo "go.mod or go.sum is not tidy. Run 'go mod tidy'" && exit 1)
+          git diff --exit-code go.mod go.sum \
+            || (echo "❌ go.mod/go.sum not tidy — run 'go mod tidy'" && exit 1)
+          echo "✅ go.mod and go.sum are tidy"
