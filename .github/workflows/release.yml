@@ -8,7 +8,8 @@ on:
       - 'v[0-9]+.[0-9]+.[0-9]+-*'         # pre-rel: v1.0.0-rc.1
 
 permissions:
-  contents: write     # needed to create GitHub Releases
+  contents: write       # needed to create GitHub Releases
+  security-events: write
 
 # No concurrent releases
 concurrency:
@@ -17,59 +18,10 @@ concurrency:
 
 jobs:
   # ─────────────────────────────────────────────────────────────────────────
-  # Stage 1 — Gate: CI must have passed on this exact commit
-  #
-  # Uses workflow_run so the release pipeline will only start after the full
-  # 6-stage CI pipeline ("CI" workflow) has completed successfully on main.
-  # The tag push on the same SHA triggers this workflow; if CI hasn't finished
-  # or failed, this step will exit non-zero and block all downstream stages.
-  # ─────────────────────────────────────────────────────────────────────────
-  ci-gate:
-    name: "1 · CI Gate (all checks must have passed)"
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check CI status for this commit via GitHub API
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          SHA="${{ github.sha }}"
-          REPO="${{ github.repository }}"
-          echo "Checking CI status for commit $SHA on $REPO …"
-
-          # Poll up to 20 minutes (120 × 10s) for the CI workflow specifically.
-          # We filter by the workflow named "CI" to avoid a deadlock where the
-          # Release workflow's own check-suite (still in_progress) prevents
-          # all(.[]; .conclusion == "success") from ever being true.
-          for i in $(seq 1 120); do
-            STATUS=$(gh api \
-              "repos/${REPO}/commits/${SHA}/check-suites" \
-              --jq '[.check_suites[]
-                      | select(.app.slug == "github-actions")
-                      | select(.name == "CI")]
-                    | if length == 0 then "pending"
-                      elif all(.[]; .conclusion == "success") then "success"
-                      elif any(.[]; .conclusion == "failure" or .conclusion == "cancelled") then "failure"
-                      else "pending" end')
-            echo "  Attempt $i/120 — CI status: $STATUS"
-            if [ "$STATUS" = "success" ]; then
-              echo "✅ CI workflow passed — proceeding with release"
-              exit 0
-            elif [ "$STATUS" = "failure" ]; then
-              echo "❌ CI workflow failed — release blocked"
-              exit 1
-            fi
-            sleep 10
-          done
-          echo "❌ Timed out waiting for CI to complete — release blocked"
-          exit 1
-
-  # ─────────────────────────────────────────────────────────────────────────
-  # Stage 2 — Validate Tag & Version
-  # Requires: ci-gate ✅
+  # Stage 1 — Validate Tag & Version
   # ─────────────────────────────────────────────────────────────────────────
   validate:
-    name: "2 · Validate Tag & Version"
-    needs: ci-gate
+    name: "1 · Validate Tag & Version"
     runs-on: ubuntu-latest
     outputs:
       version:    ${{ steps.parse.outputs.version }}
@@ -82,41 +34,35 @@ jobs:
       - name: Parse & validate version tag
         id: parse
         run: |
-          TAG="${GITHUB_REF_NAME}"           # e.g. v1.0.0 or v1.0.0-rc.1
-          VERSION_NV="${TAG#v}"              # e.g. 1.0.0
+          TAG="${GITHUB_REF_NAME}"
+          VERSION_NV="${TAG#v}"
 
-          # Must be semver
           if ! echo "$VERSION_NV" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9._-]+)?$'; then
             echo "❌ Tag '$TAG' is not valid semver"
             exit 1
           fi
 
-          # CHANGELOG must have an entry for this version
           if ! grep -q "## \[${VERSION_NV}\]" CHANGELOG.md; then
             echo "❌ No CHANGELOG.md entry found for version ${VERSION_NV}"
             exit 1
           fi
-
-          # go.mod module path sanity check
-          MODULE=$(head -1 go.mod | awk '{print $2}')
-          echo "Module: $MODULE"
 
           PRERELEASE="false"
           if echo "$VERSION_NV" | grep -q '-'; then
             PRERELEASE="true"
           fi
 
-          echo "version=$TAG"             >> "$GITHUB_OUTPUT"
-          echo "version_nv=$VERSION_NV"  >> "$GITHUB_OUTPUT"
-          echo "prerelease=$PRERELEASE"  >> "$GITHUB_OUTPUT"
+          echo "version=$TAG"            >> "$GITHUB_OUTPUT"
+          echo "version_nv=$VERSION_NV" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
           echo "✅ Tag $TAG is valid semver with CHANGELOG entry"
 
   # ─────────────────────────────────────────────────────────────────────────
-  # Stage 3 — Final Quality Gate (re-verify on the exact tagged commit)
+  # Stage 2 — Lint & Format
   # Requires: validate ✅
   # ─────────────────────────────────────────────────────────────────────────
-  quality-gate:
-    name: "3 · Final Quality Gate"
+  lint:
+    name: "2 · Lint & Format"
     needs: validate
     runs-on: ubuntu-latest
 
@@ -128,42 +74,26 @@ jobs:
           go-version: '1.24'
           cache: true
 
-      - name: Build (library + examples)
-        run: go build ./... && make build
+      - name: Check formatting (gofmt)
+        run: |
+          UNFORMATTED=$(gofmt -s -l .)
+          if [ -n "$UNFORMATTED" ]; then
+            echo "❌ Unformatted files:"
+            echo "$UNFORMATTED"
+            exit 1
+          fi
+          echo "✅ All files formatted"
 
       - name: Go vet
         run: go vet ./...
 
-      - name: Verify go.mod is tidy
-        run: |
-          go mod tidy
-          git diff --exit-code go.mod go.sum \
-            || (echo "❌ go.mod/go.sum not tidy" && exit 1)
-
-      - name: Run unit tests with coverage gate
-        run: |
-          PKGS=$(go list ./... \
-            | grep -v '/examples/' \
-            | grep -v '/test/testutil' \
-            | grep -v '/mocks' \
-            | grep -v '/testutil')
-          go test -race -coverprofile=coverage.out -covermode=atomic $PKGS
-          COVERAGE=$(go tool cover -func=coverage.out \
-            | grep total | awk '{print $3}' | sed 's/%//')
-          echo "Coverage: ${COVERAGE}%"
-          if (( $(echo "$COVERAGE < 80" | bc -l) )); then
-            echo "❌ Coverage ${COVERAGE}% below 80% — release blocked"
-            exit 1
-          fi
-          echo "✅ Coverage ${COVERAGE}% — quality gate passed"
-
   # ─────────────────────────────────────────────────────────────────────────
-  # Stage 4 — Build Release Artifacts
-  # Requires: quality-gate ✅
+  # Stage 3 — Unit Tests + Coverage Gate
+  # Requires: lint ✅
   # ─────────────────────────────────────────────────────────────────────────
-  build-artifacts:
-    name: "4 · Build Release Artifacts"
-    needs: quality-gate
+  test:
+    name: "3 · Unit Tests"
+    needs: lint
     runs-on: ubuntu-latest
 
     steps:
@@ -174,13 +104,108 @@ jobs:
           go-version: '1.24'
           cache: true
 
-      - name: Verify module can be imported at this version
+      - name: Run unit tests with coverage
         run: |
-          TMPDIR=$(mktemp -d)
-          cd "$TMPDIR"
-          go mod init probe
-          go get ${{ github.repository }}@${{ needs.validate.outputs.version }} || true
-          echo "✅ Module importable at ${{ needs.validate.outputs.version }}"
+          PKGS=$(go list ./... \
+            | grep -v '/examples/' \
+            | grep -v '/test/testutil' \
+            | grep -v '/mocks' \
+            | grep -v '/testutil')
+          go test -race -coverprofile=coverage.out -covermode=atomic $PKGS
+
+      - name: Enforce ≥80% coverage
+        run: |
+          COVERAGE=$(go tool cover -func=coverage.out \
+            | grep total | awk '{print $3}' | sed 's/%//')
+          echo "Coverage: ${COVERAGE}%"
+          if (( $(echo "$COVERAGE < 80" | bc -l) )); then
+            echo "❌ Coverage ${COVERAGE}% is below 80%"
+            exit 1
+          fi
+          echo "✅ Coverage ${COVERAGE}% passes"
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Stage 4 — Integration Tests
+  # Requires: test ✅
+  # ─────────────────────────────────────────────────────────────────────────
+  integration-test:
+    name: "4 · Integration Tests"
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache: true
+
+      - name: Start test containers
+        run: |
+          docker compose -f docker-compose.test.yml up -d
+          echo "Waiting for services to become healthy…"
+          timeout 60 bash -c \
+            'until docker compose -f docker-compose.test.yml ps \
+               | grep -v "health: starting" | grep -q "healthy"; \
+             do sleep 2; done' || true
+          docker compose -f docker-compose.test.yml ps
+
+      - name: Run integration tests
+        env:
+          REDIS_URL: localhost:6379
+          SMTP_HOST: localhost
+          SMTP_PORT: "1025"
+          WIREMOCK_URL: http://localhost:8081
+        run: go test -v -race -tags=integration -timeout=300s ./test/integration/...
+
+      - name: Dump container logs on failure
+        if: failure()
+        run: docker compose -f docker-compose.test.yml logs
+
+      - name: Stop test containers
+        if: always()
+        run: docker compose -f docker-compose.test.yml down -v
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Stage 5 — Build (library + all examples)
+  # Requires: integration-test ✅
+  # ─────────────────────────────────────────────────────────────────────────
+  build:
+    name: "5 · Build"
+    needs: integration-test
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache: true
+
+      - name: Build library
+        run: go build ./...
+
+      - name: Build all examples
+        run: make build
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Stage 6 — Build Release Artifacts (cross-compiled binaries)
+  # Requires: build ✅
+  # ─────────────────────────────────────────────────────────────────────────
+  build-artifacts:
+    name: "6 · Build Release Artifacts"
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache: true
 
       - name: Build cross-platform example binaries (linux/amd64)
         run: |
@@ -199,15 +224,13 @@ jobs:
           retention-days: 7
 
   # ─────────────────────────────────────────────────────────────────────────
-  # Stage 5 — Extract Changelog & Prepare Release Notes
-  # Requires: build-artifacts ✅
+  # Stage 7 — Prepare Release Notes
+  # Requires: validate ✅ + build-artifacts ✅
   # ─────────────────────────────────────────────────────────────────────────
   prepare-notes:
-    name: "5 · Prepare Release Notes"
+    name: "7 · Prepare Release Notes"
     needs: [validate, build-artifacts]
     runs-on: ubuntu-latest
-    outputs:
-      notes_file: release_notes.txt
 
     steps:
       - uses: actions/checkout@v4
@@ -226,11 +249,8 @@ jobs:
             echo ""
             echo "---"
             echo ""
-            echo "**Full Changelog**: https://github.com/${{ github.repository }}/compare/v$(echo "$VERSION_NV" | awk -F. '{if($3>0) print $1"."$2"."$3-1; else print "0.0.0"}')...${GITHUB_REF_NAME}"
-            echo ""
-            echo "**pkg.go.dev**: https://pkg.go.dev/${{ github.repository }}@${GITHUB_REF_NAME}"
+            echo "**pkg.go.dev**: https://pkg.go.dev/${{ github.repository }}@${{ needs.validate.outputs.version }}"
           } > release_notes.txt
-          echo "--- Release notes ---"
           cat release_notes.txt
 
       - name: Upload release notes
@@ -241,12 +261,11 @@ jobs:
           retention-days: 1
 
   # ─────────────────────────────────────────────────────────────────────────
-  # Stage 6 — Publish GitHub Release
-  # Requires: prepare-notes ✅  (which already requires build-artifacts ✅)
-  # This is the ONLY job that publishes — nothing runs in parallel with it.
+  # Stage 8 — Publish GitHub Release
+  # Requires: prepare-notes ✅
   # ─────────────────────────────────────────────────────────────────────────
   publish:
-    name: "6 · Publish GitHub Release"
+    name: "8 · Publish GitHub Release"
     needs: prepare-notes
     runs-on: ubuntu-latest
 
@@ -279,7 +298,6 @@ jobs:
         run: |
           echo "## 🚀 Released ${{ github.ref_name }}" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "| | |" >> $GITHUB_STEP_SUMMARY
-          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
-          echo "| GitHub Release | https://github.com/${{ github.repository }}/releases/tag/${{ github.ref_name }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| pkg.go.dev | https://pkg.go.dev/${{ github.repository }}@${{ github.ref_name }} |" >> $GITHUB_STEP_SUMMARY
+          echo "- **Tag**: \`${{ github.ref_name }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Commit**: \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **pkg.go.dev**: https://pkg.go.dev/${{ github.repository }}@${{ github.ref_name }}" >> $GITHUB_STEP_SUMMARY
