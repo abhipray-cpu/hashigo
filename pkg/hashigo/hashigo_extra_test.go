@@ -206,14 +206,14 @@ func TestAccessors_WithAllComponents(t *testing.T) {
 
 func TestWithProviders_RegistersMultiple(t *testing.T) {
 	q := newMockQueue()
-	p1 := newMockProvider("p1", domain.ChannelEmail)
-	p2 := newMockProvider("p2", domain.ChannelSMS)
+	_ = newMockProvider("p1", domain.ChannelEmail)
+	_ = newMockProvider("p2", domain.ChannelSMS)
 
 	h, err := hashigo.New(
 		hashigo.WithQueue(q),
 		hashigo.WithProviders(map[domain.Channel][]outbound.Provider{
-			domain.ChannelEmail: {p1},
-			domain.ChannelSMS:   {p2},
+			domain.ChannelEmail: {newMockProvider("p1", domain.ChannelEmail)},
+			domain.ChannelSMS:   {newMockProvider("p2", domain.ChannelSMS)},
 		}),
 	)
 	require.NoError(t, err)
