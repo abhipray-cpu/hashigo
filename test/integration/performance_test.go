@@ -170,9 +170,9 @@ func TestPerformance_Latency_P99(t *testing.T) {
 // notifications simultaneously.  All C*M notifications must be delivered.
 func TestPerformance_ConcurrentSenders(t *testing.T) {
 	const (
-		concurrency   = 20
-		perGoroutine  = 10
-		total         = concurrency * perGoroutine
+		concurrency  = 20
+		perGoroutine = 10
+		total        = concurrency * perGoroutine
 	)
 	stamp := time.Now().UnixNano()
 	provider := &stubProvider{name: "conc-provider", channel: domain.ChannelEmail}

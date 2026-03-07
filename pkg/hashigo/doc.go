@@ -6,17 +6,21 @@
 //
 // # Quick Start
 //
-//import (
-//    "github.com/abhipray-cpu/hashigo/internal/adapters/providers/email/smtp"
-//    memqueue "github.com/abhipray-cpu/hashigo/internal/adapters/queue/memory"
-//    "github.com/abhipray-cpu/hashigo/pkg/domain"
-//    "github.com/abhipray-cpu/hashigo/pkg/hashigo"
-//)
+// import (
 //
-//h, err := hashigo.New(
-//    hashigo.WithQueue(memqueue.NewMemoryQueue()),
-//    hashigo.WithProvider(domain.ChannelEmail, smtpProvider),
-//)
+//	"github.com/abhipray-cpu/hashigo/internal/adapters/providers/email/smtp"
+//	memqueue "github.com/abhipray-cpu/hashigo/internal/adapters/queue/memory"
+//	"github.com/abhipray-cpu/hashigo/pkg/domain"
+//	"github.com/abhipray-cpu/hashigo/pkg/hashigo"
+//
+// )
+//
+// h, err := hashigo.New(
+//
+//	hashigo.WithQueue(memqueue.NewMemoryQueue()),
+//	hashigo.WithProvider(domain.ChannelEmail, smtpProvider),
+//
+// )
 //
 // # Configuration
 //
@@ -43,7 +47,7 @@
 // Always call [Hashigo.Close] with a context when your application shuts down.
 // This gracefully drains in-flight workers before returning.
 //
-//ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-//defer cancel()
-//h.Close(ctx)
+// ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+// defer cancel()
+// h.Close(ctx)
 package hashigo

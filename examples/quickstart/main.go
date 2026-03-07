@@ -3,8 +3,8 @@
 //
 // Run with a local MailHog instance:
 //
-//docker run -p 1025:1025 -p 8025:8025 mailhog/mailhog
-//go run ./examples/quickstart
+// docker run -p 1025:1025 -p 8025:8025 mailhog/mailhog
+// go run ./examples/quickstart
 package main
 
 import (

@@ -9,7 +9,7 @@
 //
 // [NotificationService] is the main interface. *hashigo.Hashigo satisfies it.
 //
-//var svc inbound.NotificationService = h  // h is *hashigo.Hashigo
+// var svc inbound.NotificationService = h  // h is *hashigo.Hashigo
 //
 // Key methods:
 //

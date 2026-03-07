@@ -18,10 +18,10 @@ type SlackMessage struct {
 
 // Block represents a Slack Block Kit element.
 type Block struct {
-	Type string                 `json:"type"`
-	Text *TextObject            `json:"text,omitempty"`
-	Fields []TextObject         `json:"fields,omitempty"`
-	Accessory interface{}       `json:"accessory,omitempty"`
+	Type      string       `json:"type"`
+	Text      *TextObject  `json:"text,omitempty"`
+	Fields    []TextObject `json:"fields,omitempty"`
+	Accessory interface{}  `json:"accessory,omitempty"`
 }
 
 // TextObject represents formatted text in Slack.
@@ -33,13 +33,13 @@ type TextObject struct {
 
 // Attachment represents a Slack message attachment (legacy).
 type Attachment struct {
-	Color      string   `json:"color,omitempty"`
-	Title      string   `json:"title,omitempty"`
-	Text       string   `json:"text,omitempty"`
-	Fields     []Field  `json:"fields,omitempty"`
-	Footer     string   `json:"footer,omitempty"`
-	FooterIcon string   `json:"footer_icon,omitempty"`
-	Timestamp  int64    `json:"ts,omitempty"`
+	Color      string  `json:"color,omitempty"`
+	Title      string  `json:"title,omitempty"`
+	Text       string  `json:"text,omitempty"`
+	Fields     []Field `json:"fields,omitempty"`
+	Footer     string  `json:"footer,omitempty"`
+	FooterIcon string  `json:"footer_icon,omitempty"`
+	Timestamp  int64   `json:"ts,omitempty"`
 }
 
 // Field represents an attachment field.
@@ -95,7 +95,7 @@ func NewSlackMessage(notification *domain.Notification) (*SlackMessage, error) {
 // createMetadataAttachment creates an attachment from notification metadata.
 func createMetadataAttachment(notification *domain.Notification) Attachment {
 	fields := make([]Field, 0, len(notification.Metadata))
-	
+
 	for key, value := range notification.Metadata {
 		fields = append(fields, Field{
 			Title: key,

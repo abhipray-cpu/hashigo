@@ -4,7 +4,7 @@
 //
 // Run:
 //
-//go run ./examples/dlq-archival
+// go run ./examples/dlq-archival
 package main
 
 import (

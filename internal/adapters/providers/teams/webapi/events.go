@@ -88,11 +88,11 @@ func buildAdaptiveCardFromNotification(notification *domain.Notification) *Adapt
 
 	// Add timestamp
 	card.Body = append(card.Body, TextBlock{
-		Type:   "TextBlock",
-		Text:   fmt.Sprintf("Sent: %s", notification.CreatedAt.Format(time.RFC3339)),
-		Size:   "Small",
-		Color:  "default",
-		Wrap:   true,
+		Type:  "TextBlock",
+		Text:  fmt.Sprintf("Sent: %s", notification.CreatedAt.Format(time.RFC3339)),
+		Size:  "Small",
+		Color: "default",
+		Wrap:  true,
 	})
 
 	// Add action button if URL is provided in metadata

@@ -26,14 +26,14 @@ func (m *mockHTTPClient) Do(req *http.Request) (*http.Response, error) {
 		}
 		return nil, fmt.Errorf("unexpected call %d", m.callCount)
 	}
-	
+
 	resp := m.responses[m.callCount]
 	var err error
 	if len(m.errors) > m.callCount {
 		err = m.errors[m.callCount]
 	}
 	m.callCount++
-	
+
 	return resp, err
 }
 
@@ -42,7 +42,7 @@ func newMockResponse(statusCode int, body interface{}) *http.Response {
 	if body != nil {
 		bodyBytes, _ = json.Marshal(body)
 	}
-	
+
 	return &http.Response{
 		StatusCode: statusCode,
 		Body:       io.NopCloser(bytes.NewReader(bodyBytes)),
@@ -115,9 +115,9 @@ func TestClient_MakeCall_Success(t *testing.T) {
 	}
 
 	req := &CallRequest{
-		To:     "+0987654321",
-		From:   "+1234567890",
-		Twiml:  "<Response><Say>Hello</Say></Response>",
+		To:    "+0987654321",
+		From:  "+1234567890",
+		Twiml: "<Response><Say>Hello</Say></Response>",
 	}
 
 	resp, err := client.MakeCall(context.Background(), req)

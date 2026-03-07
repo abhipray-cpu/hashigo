@@ -35,14 +35,14 @@
 //
 // # Implementing a custom Provider
 //
-//type myProvider struct{ /* config */ }
+// type myProvider struct{ /* config */ }
 //
-//func (p *myProvider) Name() string { return "my-provider" }
-//func (p *myProvider) Support(ch domain.Channel) bool { return ch == domain.ChannelEmail }
-//func (p *myProvider) Send(ctx context.Context, n *domain.Notification) error { /* … */ }
-//func (p *myProvider) HealthCheck(ctx context.Context) error { /* … */ }
+// func (p *myProvider) Name() string { return "my-provider" }
+// func (p *myProvider) Support(ch domain.Channel) bool { return ch == domain.ChannelEmail }
+// func (p *myProvider) Send(ctx context.Context, n *domain.Notification) error { /* … */ }
+// func (p *myProvider) HealthCheck(ctx context.Context) error { /* … */ }
 //
 // Then register it:
 //
-//hashigo.WithProvider(domain.ChannelEmail, &myProvider{})
+// hashigo.WithProvider(domain.ChannelEmail, &myProvider{})
 package outbound

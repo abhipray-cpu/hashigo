@@ -18,9 +18,9 @@ func TestConfig_Validate(t *testing.T) {
 		{
 			name: "valid config",
 			config: Config{
-				AccessToken: "valid_token_123",
+				AccessToken:   "valid_token_123",
 				PhoneNumberID: "123456789",
-				APIVersion: "v18.0",
+				APIVersion:    "v18.0",
 			},
 			wantError: false,
 		},
@@ -28,7 +28,7 @@ func TestConfig_Validate(t *testing.T) {
 			name: "missing access token",
 			config: Config{
 				PhoneNumberID: "123456789",
-				APIVersion: "v18.0",
+				APIVersion:    "v18.0",
 			},
 			wantError: true,
 			errorMsg:  "access_token is required",
@@ -37,7 +37,7 @@ func TestConfig_Validate(t *testing.T) {
 			name: "missing phone number ID",
 			config: Config{
 				AccessToken: "valid_token_123",
-				APIVersion: "v18.0",
+				APIVersion:  "v18.0",
 			},
 			wantError: true,
 			errorMsg:  "phone_number_id is required",
@@ -45,9 +45,9 @@ func TestConfig_Validate(t *testing.T) {
 		{
 			name: "invalid phone number ID",
 			config: Config{
-				AccessToken: "valid_token_123",
+				AccessToken:   "valid_token_123",
 				PhoneNumberID: "invalid",
-				APIVersion: "v18.0",
+				APIVersion:    "v18.0",
 			},
 			wantError: true,
 			errorMsg:  "phone_number_id must be numeric",
@@ -55,10 +55,10 @@ func TestConfig_Validate(t *testing.T) {
 		{
 			name: "negative max retries",
 			config: Config{
-				AccessToken: "valid_token_123",
+				AccessToken:   "valid_token_123",
 				PhoneNumberID: "123456789",
-				APIVersion: "v18.0",
-				MaxRetries: -1,
+				APIVersion:    "v18.0",
+				MaxRetries:    -1,
 			},
 			wantError: true,
 			errorMsg:  "max_retries must be >= 0",
@@ -66,10 +66,10 @@ func TestConfig_Validate(t *testing.T) {
 		{
 			name: "negative timeout",
 			config: Config{
-				AccessToken: "valid_token_123",
+				AccessToken:   "valid_token_123",
 				PhoneNumberID: "123456789",
-				APIVersion: "v18.0",
-				Timeout: -1 * time.Second,
+				APIVersion:    "v18.0",
+				Timeout:       -1 * time.Second,
 			},
 			wantError: true,
 			errorMsg:  "timeout must be >= 0",
@@ -91,7 +91,7 @@ func TestConfig_Validate(t *testing.T) {
 
 func TestConfig_SetDefaults(t *testing.T) {
 	config := Config{
-		AccessToken: "test_token",
+		AccessToken:   "test_token",
 		PhoneNumberID: "123456789",
 	}
 
@@ -105,12 +105,12 @@ func TestConfig_SetDefaults(t *testing.T) {
 
 func TestConfig_SetDefaults_WithExistingValues(t *testing.T) {
 	config := Config{
-		AccessToken: "test_token",
+		AccessToken:   "test_token",
 		PhoneNumberID: "123456789",
-		BaseURL: "https://custom.api.com",
-		APIVersion: "v19.0",
-		MaxRetries: 5,
-		Timeout: 60 * time.Second,
+		BaseURL:       "https://custom.api.com",
+		APIVersion:    "v19.0",
+		MaxRetries:    5,
+		Timeout:       60 * time.Second,
 	}
 
 	config.SetDefaults()

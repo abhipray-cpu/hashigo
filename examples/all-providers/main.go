@@ -7,13 +7,14 @@
 //
 // Run:
 //
-//SMTP_HOST=localhost SMTP_PORT=1025 \
-//TWILIO_ACCOUNT_SID=ACxxx TWILIO_AUTH_TOKEN=xxx TWILIO_FROM_NUMBER=+15005550006 \
-//SLACK_WEBHOOK_URL=https://hooks.slack.com/services/xxx \
-//DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/xxx \
-//TELEGRAM_BOT_TOKEN=xxx \
-//FCM_SERVER_KEY=xxx \
-//  go run ./examples/all-providers
+// SMTP_HOST=localhost SMTP_PORT=1025 \
+// TWILIO_ACCOUNT_SID=ACxxx TWILIO_AUTH_TOKEN=xxx TWILIO_FROM_NUMBER=+15005550006 \
+// SLACK_WEBHOOK_URL=https://hooks.slack.com/services/xxx \
+// DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/xxx \
+// TELEGRAM_BOT_TOKEN=xxx \
+//
+//	FCM_SERVER_KEY=xxx \
+//	 go run ./examples/all-providers
 package main
 
 import (

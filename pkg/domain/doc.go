@@ -20,17 +20,17 @@
 //
 // Channel constants are defined as [Channel] values:
 //
-//domain.ChannelEmail
-//domain.ChannelSMS
-//domain.ChannelPush
-//domain.ChannelSlack
-//domain.ChannelDiscord
-//domain.ChannelTelegram
-//domain.ChannelWhatsApp
-//domain.ChannelTeams
-//domain.ChannelVoice
-//domain.ChannelInApp
-//domain.ChannelWebhook
+// domain.ChannelEmail
+// domain.ChannelSMS
+// domain.ChannelPush
+// domain.ChannelSlack
+// domain.ChannelDiscord
+// domain.ChannelTelegram
+// domain.ChannelWhatsApp
+// domain.ChannelTeams
+// domain.ChannelVoice
+// domain.ChannelInApp
+// domain.ChannelWebhook
 //
 // # Immutability contract
 //

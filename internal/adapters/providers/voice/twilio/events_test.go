@@ -29,12 +29,12 @@ func TestTwiMLBuilder_Say(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			builder := NewTwiMLBuilder().Say(tt.text)
 			_, err := builder.Build()
-			
+
 			if (err != nil) != tt.wantErr {
 				t.Errorf("Say() error = %v, wantErr %v", err, tt.wantErr)
 				return
 			}
-			
+
 			if tt.wantErr && err != nil && tt.errMsg != "" {
 				if !strings.Contains(err.Error(), tt.errMsg) {
 					t.Errorf("Say() error = %v, want error containing %v", err, tt.errMsg)
@@ -67,12 +67,12 @@ func TestTwiMLBuilder_WithVoice(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			builder := NewTwiMLBuilder().Say("Hello").WithVoice(tt.voice)
 			result, err := builder.Build()
-			
+
 			if (err != nil) != tt.wantErr {
 				t.Errorf("WithVoice() error = %v, wantErr %v", err, tt.wantErr)
 				return
 			}
-			
+
 			if !tt.wantErr && tt.voice != "" {
 				if !strings.Contains(result, `voice="`+tt.voice+`"`) {
 					t.Errorf("WithVoice() result does not contain voice attribute: %s", result)
@@ -85,11 +85,11 @@ func TestTwiMLBuilder_WithVoice(t *testing.T) {
 func TestTwiMLBuilder_WithVoice_NoSay(t *testing.T) {
 	builder := NewTwiMLBuilder().WithVoice("alice")
 	_, err := builder.Build()
-	
+
 	if err == nil {
 		t.Error("WithVoice() without Say should error")
 	}
-	
+
 	if !strings.Contains(err.Error(), "no Say verb") {
 		t.Errorf("WithVoice() error = %v, want error containing 'no Say verb'", err)
 	}
@@ -117,12 +117,12 @@ func TestTwiMLBuilder_WithLanguage(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			builder := NewTwiMLBuilder().Say("Hello").WithLanguage(tt.language)
 			result, err := builder.Build()
-			
+
 			if (err != nil) != tt.wantErr {
 				t.Errorf("WithLanguage() error = %v, wantErr %v", err, tt.wantErr)
 				return
 			}
-			
+
 			if !tt.wantErr && tt.language != "" {
 				if !strings.Contains(result, `language="`+tt.language+`"`) {
 					t.Errorf("WithLanguage() result does not contain language attribute: %s", result)
@@ -161,18 +161,18 @@ func TestTwiMLBuilder_WithLoop(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			builder := NewTwiMLBuilder().Say("Hello").WithLoop(tt.loop)
 			result, err := builder.Build()
-			
+
 			if (err != nil) != tt.wantErr {
 				t.Errorf("WithLoop() error = %v, wantErr %v", err, tt.wantErr)
 				return
 			}
-			
+
 			if tt.wantErr && err != nil && tt.errMsg != "" {
 				if !strings.Contains(err.Error(), tt.errMsg) {
 					t.Errorf("WithLoop() error = %v, want error containing %v", err, tt.errMsg)
 				}
 			}
-			
+
 			if !tt.wantErr && tt.loop > 0 {
 				if !strings.Contains(result, `loop="`) {
 					t.Errorf("WithLoop() result does not contain loop attribute: %s", result)
@@ -206,18 +206,18 @@ func TestTwiMLBuilder_Play(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			builder := NewTwiMLBuilder().Play(tt.url)
 			result, err := builder.Build()
-			
+
 			if (err != nil) != tt.wantErr {
 				t.Errorf("Play() error = %v, wantErr %v", err, tt.wantErr)
 				return
 			}
-			
+
 			if tt.wantErr && err != nil && tt.errMsg != "" {
 				if !strings.Contains(err.Error(), tt.errMsg) {
 					t.Errorf("Play() error = %v, want error containing %v", err, tt.errMsg)
 				}
 			}
-			
+
 			if !tt.wantErr {
 				if !strings.Contains(result, "<Play>"+tt.url+"</Play>") {
 					t.Errorf("Play() result does not contain Play element: %s", result)
@@ -256,18 +256,18 @@ func TestTwiMLBuilder_WithPlayLoop(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			builder := NewTwiMLBuilder().Play("https://example.com/audio.mp3").WithPlayLoop(tt.loop)
 			result, err := builder.Build()
-			
+
 			if (err != nil) != tt.wantErr {
 				t.Errorf("WithPlayLoop() error = %v, wantErr %v", err, tt.wantErr)
 				return
 			}
-			
+
 			if tt.wantErr && err != nil && tt.errMsg != "" {
 				if !strings.Contains(err.Error(), tt.errMsg) {
 					t.Errorf("WithPlayLoop() error = %v, want error containing %v", err, tt.errMsg)
 				}
 			}
-			
+
 			if !tt.wantErr && tt.loop > 0 {
 				if !strings.Contains(result, `loop="`) {
 					t.Errorf("WithPlayLoop() result does not contain loop attribute: %s", result)
@@ -306,18 +306,18 @@ func TestTwiMLBuilder_Pause(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			builder := NewTwiMLBuilder().Pause(tt.seconds)
 			result, err := builder.Build()
-			
+
 			if (err != nil) != tt.wantErr {
 				t.Errorf("Pause() error = %v, wantErr %v", err, tt.wantErr)
 				return
 			}
-			
+
 			if tt.wantErr && err != nil && tt.errMsg != "" {
 				if !strings.Contains(err.Error(), tt.errMsg) {
 					t.Errorf("Pause() error = %v, want error containing %v", err, tt.errMsg)
 				}
 			}
-			
+
 			if !tt.wantErr {
 				if !strings.Contains(result, "<Pause") {
 					t.Errorf("Pause() result does not contain Pause element: %s", result)
@@ -330,11 +330,11 @@ func TestTwiMLBuilder_Pause(t *testing.T) {
 func TestTwiMLBuilder_Build_Empty(t *testing.T) {
 	builder := NewTwiMLBuilder()
 	_, err := builder.Build()
-	
+
 	if err == nil {
 		t.Error("Build() with no verbs should error")
 	}
-	
+
 	if !strings.Contains(err.Error(), "must contain at least one verb") {
 		t.Errorf("Build() error = %v, want error containing 'must contain at least one verb'", err)
 	}
@@ -343,21 +343,21 @@ func TestTwiMLBuilder_Build_Empty(t *testing.T) {
 func TestTwiMLBuilder_Build_XMLFormat(t *testing.T) {
 	builder := NewTwiMLBuilder().Say("Hello World")
 	result, err := builder.Build()
-	
+
 	if err != nil {
 		t.Fatalf("Build() unexpected error: %v", err)
 	}
-	
+
 	// Check XML declaration
 	if !strings.HasPrefix(result, `<?xml version="1.0" encoding="UTF-8"?>`) {
 		t.Error("Build() result does not have XML declaration")
 	}
-	
+
 	// Check Response tag
 	if !strings.Contains(result, "<Response>") || !strings.Contains(result, "</Response>") {
 		t.Error("Build() result does not have Response tags")
 	}
-	
+
 	// Check Say tag
 	if !strings.Contains(result, "<Say>Hello World</Say>") {
 		t.Error("Build() result does not have correct Say content")
@@ -370,26 +370,26 @@ func TestTwiMLBuilder_Build_ComplexSay(t *testing.T) {
 		WithVoice("alice").
 		WithLanguage("en-US").
 		WithLoop(2)
-	
+
 	result, err := builder.Build()
-	
+
 	if err != nil {
 		t.Fatalf("Build() unexpected error: %v", err)
 	}
-	
+
 	// Check all attributes are present
 	if !strings.Contains(result, `voice="alice"`) {
 		t.Error("Build() result missing voice attribute")
 	}
-	
+
 	if !strings.Contains(result, `language="en-US"`) {
 		t.Error("Build() result missing language attribute")
 	}
-	
+
 	if !strings.Contains(result, `loop="2"`) {
 		t.Error("Build() result missing loop attribute")
 	}
-	
+
 	if !strings.Contains(result, "Hello World") {
 		t.Error("Build() result missing text content")
 	}
@@ -398,16 +398,16 @@ func TestTwiMLBuilder_Build_ComplexSay(t *testing.T) {
 func TestTwiMLBuilder_ErrorPropagation(t *testing.T) {
 	// Test that errors propagate through the chain
 	builder := NewTwiMLBuilder().
-		Say(""). // This will cause an error
-		WithVoice("alice"). // This should be skipped
+		Say("").              // This will cause an error
+		WithVoice("alice").   // This should be skipped
 		WithLanguage("en-US") // This should be skipped
-	
+
 	_, err := builder.Build()
-	
+
 	if err == nil {
 		t.Error("Build() should propagate error from Say")
 	}
-	
+
 	if !strings.Contains(err.Error(), "say text cannot be empty") {
 		t.Errorf("Build() error = %v, want error containing 'say text cannot be empty'", err)
 	}
@@ -461,21 +461,21 @@ func TestBuildSimpleSay(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			result, err := BuildSimpleSay(tt.text, tt.voice, tt.language)
-			
+
 			if (err != nil) != tt.wantErr {
 				t.Errorf("BuildSimpleSay() error = %v, wantErr %v", err, tt.wantErr)
 				return
 			}
-			
+
 			if !tt.wantErr {
 				if !strings.Contains(result, tt.text) {
 					t.Errorf("BuildSimpleSay() result does not contain text: %s", result)
 				}
-				
+
 				if tt.voice != "" && !strings.Contains(result, `voice="`+tt.voice+`"`) {
 					t.Errorf("BuildSimpleSay() result does not contain voice: %s", result)
 				}
-				
+
 				if tt.language != "" && !strings.Contains(result, `language="`+tt.language+`"`) {
 					t.Errorf("BuildSimpleSay() result does not contain language: %s", result)
 				}

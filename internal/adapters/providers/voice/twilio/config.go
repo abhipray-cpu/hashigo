@@ -14,9 +14,9 @@ type Config struct {
 	FromNumber string // Calling phone number (E.164 format)
 
 	// Optional fields
-	BaseURL   string        // API base URL (default: https://api.twilio.com/2010-04-01)
-	Timeout   time.Duration // Request timeout (default: 30s)
-	MaxRetries int          // Max retry attempts (default: 3)
+	BaseURL    string        // API base URL (default: https://api.twilio.com/2010-04-01)
+	Timeout    time.Duration // Request timeout (default: 30s)
+	MaxRetries int           // Max retry attempts (default: 3)
 
 	// TTS Configuration
 	Voice    string // Voice name (default: "alice")

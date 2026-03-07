@@ -6,14 +6,14 @@ import "fmt"
 // Supports both MessageCard and Adaptive Card formats
 type WebhookMessage struct {
 	// For MessageCard format
-	Type       string                   `json:"@type,omitempty"`
-	Context    string                   `json:"@context,omitempty"`
-	ThemeColor string                   `json:"themeColor,omitempty"`
-	Summary    string                   `json:"summary,omitempty"`
-	Title      string                   `json:"title,omitempty"`
-	Text       string                   `json:"text,omitempty"`
-	Sections   []MessageCardSection     `json:"sections,omitempty"`
-	Actions    []MessageCardAction      `json:"potentialAction,omitempty"`
+	Type       string               `json:"@type,omitempty"`
+	Context    string               `json:"@context,omitempty"`
+	ThemeColor string               `json:"themeColor,omitempty"`
+	Summary    string               `json:"summary,omitempty"`
+	Title      string               `json:"title,omitempty"`
+	Text       string               `json:"text,omitempty"`
+	Sections   []MessageCardSection `json:"sections,omitempty"`
+	Actions    []MessageCardAction  `json:"potentialAction,omitempty"`
 
 	// For Adaptive Card format
 	Attachments []WebhookAttachment `json:"attachments,omitempty"`
@@ -21,12 +21,12 @@ type WebhookMessage struct {
 
 // MessageCardSection represents a section in a MessageCard
 type MessageCardSection struct {
-	ActivityTitle    string                  `json:"activityTitle,omitempty"`
-	ActivitySubtitle string                  `json:"activitySubtitle,omitempty"`
-	ActivityImage    string                  `json:"activityImage,omitempty"`
-	Facts            []MessageCardFact       `json:"facts,omitempty"`
-	Text             string                  `json:"text,omitempty"`
-	Markdown         bool                    `json:"markdown,omitempty"`
+	ActivityTitle    string            `json:"activityTitle,omitempty"`
+	ActivitySubtitle string            `json:"activitySubtitle,omitempty"`
+	ActivityImage    string            `json:"activityImage,omitempty"`
+	Facts            []MessageCardFact `json:"facts,omitempty"`
+	Text             string            `json:"text,omitempty"`
+	Markdown         bool              `json:"markdown,omitempty"`
 }
 
 // MessageCardFact represents a fact (key-value pair) in a MessageCard
@@ -37,8 +37,8 @@ type MessageCardFact struct {
 
 // MessageCardAction represents an action in a MessageCard
 type MessageCardAction struct {
-	Type    string                   `json:"@type"`
-	Name    string                   `json:"name"`
+	Type    string                    `json:"@type"`
+	Name    string                    `json:"name"`
 	Targets []MessageCardActionTarget `json:"targets,omitempty"`
 }
 

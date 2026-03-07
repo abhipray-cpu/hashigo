@@ -2,13 +2,13 @@
 //
 // It exposes three endpoints:
 //
-//POST /notify       – queue a notification (JSON body maps to domain.Notification)
-//GET  /status/{id}  – poll the status of a queued notification
-//GET  /health       – report service + provider health
+// POST /notify       – queue a notification (JSON body maps to domain.Notification)
+// GET  /status/{id}  – poll the status of a queued notification
+// GET  /health       – report service + provider health
 //
 // Run:
 //
-//SMTP_HOST=localhost SMTP_PORT=1025 go run ./examples/http-service
+// SMTP_HOST=localhost SMTP_PORT=1025 go run ./examples/http-service
 package main
 
 import (

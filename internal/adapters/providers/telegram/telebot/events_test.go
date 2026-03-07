@@ -60,11 +60,11 @@ func TestBuildMessageText(t *testing.T) {
 
 func TestParseCallbackData(t *testing.T) {
 	tests := []struct {
-		name          string
-		data          string
-		wantAction    string
-		wantNotifID   string
-		wantErr       bool
+		name        string
+		data        string
+		wantAction  string
+		wantNotifID string
+		wantErr     bool
 	}{
 		{
 			name:        "valid ack callback",

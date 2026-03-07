@@ -86,7 +86,7 @@ func TestNewDiscordMessage(t *testing.T) {
 			validate: func(t *testing.T, msg *DiscordMessage) {
 				assert.Len(t, msg.Embeds, 1)
 				assert.Len(t, msg.Embeds[0].Fields, 3)
-				
+
 				// Check that all metadata is present in fields
 				fieldNames := make(map[string]string)
 				for _, field := range msg.Embeds[0].Fields {

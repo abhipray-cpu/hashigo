@@ -148,7 +148,7 @@ func TestCircuitBreaker_Metrics(t *testing.T) {
 	ctx := context.Background()
 	svc := fmt.Sprintf("svc-metrics-%d", time.Now().UnixNano())
 
-	_ = cb.Call(ctx, svc, func() error { return nil }) // success
+	_ = cb.Call(ctx, svc, func() error { return nil })             // success
 	_ = cb.Call(ctx, svc, func() error { return errors.New("x") }) // failure
 
 	m := cb.Metrics(svc)

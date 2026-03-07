@@ -58,7 +58,7 @@ func TestTeamsProvider_Send(t *testing.T) {
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusCreated)
-			 _, _ = w.Write([]byte(`{"id": "msg123"}`))
+			_, _ = w.Write([]byte(`{"id": "msg123"}`))
 		}))
 		defer server.Close()
 
@@ -74,7 +74,7 @@ func TestTeamsProvider_Send(t *testing.T) {
 
 		recipient := domain.Recipient{
 			TeamsUserID: "test-user",
-			Name: "Test User",
+			Name:        "Test User",
 		}
 
 		notification, err := domain.NewNotification(&recipient, "", "Test message", domain.ChannelTeams)
@@ -90,7 +90,7 @@ func TestTeamsProvider_Send(t *testing.T) {
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusCreated)
-			 _, _ = w.Write([]byte(`{"id": "msg123"}`))
+			_, _ = w.Write([]byte(`{"id": "msg123"}`))
 		}))
 		defer server.Close()
 
@@ -106,7 +106,7 @@ func TestTeamsProvider_Send(t *testing.T) {
 
 		recipient := domain.Recipient{
 			TeamsUserID: "test-user",
-			Name: "Test User",
+			Name:        "Test User",
 		}
 
 		notification, err := domain.NewNotification(&recipient, "Important Alert", "This is the message body", domain.ChannelTeams)
@@ -122,7 +122,7 @@ func TestTeamsProvider_Send(t *testing.T) {
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusCreated)
-			 _, _ = w.Write([]byte(`{"id": "msg123"}`))
+			_, _ = w.Write([]byte(`{"id": "msg123"}`))
 		}))
 		defer server.Close()
 
@@ -138,7 +138,7 @@ func TestTeamsProvider_Send(t *testing.T) {
 
 		recipient := domain.Recipient{
 			TeamsUserID: "test-user",
-			Name: "Test User",
+			Name:        "Test User",
 		}
 
 		notification, err := domain.NewNotification(&recipient, "Alert", "Server down", domain.ChannelTeams)
@@ -161,7 +161,7 @@ func TestTeamsProvider_Send(t *testing.T) {
 			assert.Contains(t, r.URL.Path, "channel123")
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusCreated)
-			 _, _ = w.Write([]byte(`{"id": "msg123"}`))
+			_, _ = w.Write([]byte(`{"id": "msg123"}`))
 		}))
 		defer server.Close()
 
@@ -177,7 +177,7 @@ func TestTeamsProvider_Send(t *testing.T) {
 
 		recipient := domain.Recipient{
 			TeamsUserID: "test-user",
-			Name: "Test User",
+			Name:        "Test User",
 		}
 
 		notification, err := domain.NewNotification(&recipient, "", "Channel message", domain.ChannelTeams)
@@ -200,11 +200,11 @@ func TestTeamsProvider_Send(t *testing.T) {
 				conversationCreated = true
 				w.Header().Set("Content-Type", "application/json")
 				w.WriteHeader(http.StatusCreated)
-				 _, _ = w.Write([]byte(`{"id": "conv123", "serviceUrl": "https://smba.trafficmanager.net/teams/"}`))
+				_, _ = w.Write([]byte(`{"id": "conv123", "serviceUrl": "https://smba.trafficmanager.net/teams/"}`))
 			} else if r.URL.Path == "/v3/conversations/conv123/activities" {
 				w.Header().Set("Content-Type", "application/json")
 				w.WriteHeader(http.StatusCreated)
-				 _, _ = w.Write([]byte(`{"id": "msg123"}`))
+				_, _ = w.Write([]byte(`{"id": "msg123"}`))
 			}
 		}))
 		defer server.Close()
@@ -221,7 +221,7 @@ func TestTeamsProvider_Send(t *testing.T) {
 
 		recipient := domain.Recipient{
 			TeamsUserID: "test-user",
-			Name: "Test User",
+			Name:        "Test User",
 		}
 
 		notification, err := domain.NewNotification(&recipient, "", "Direct message", domain.ChannelTeams)
@@ -242,7 +242,7 @@ func TestTeamsProvider_Send(t *testing.T) {
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusInternalServerError)
-			 _, _ = w.Write([]byte(`{"error": {"code": "InternalServerError", "message": "Service error"}}`))
+			_, _ = w.Write([]byte(`{"error": {"code": "InternalServerError", "message": "Service error"}}`))
 		}))
 		defer server.Close()
 
@@ -258,7 +258,7 @@ func TestTeamsProvider_Send(t *testing.T) {
 
 		recipient := domain.Recipient{
 			TeamsUserID: "test-user",
-			Name: "Test User",
+			Name:        "Test User",
 		}
 
 		notification, err := domain.NewNotification(&recipient, "", "Test", domain.ChannelTeams)
@@ -322,7 +322,7 @@ func TestTeamsProvider_GetMetrics(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		 _, _ = w.Write([]byte(`{"id": "msg123"}`))
+		_, _ = w.Write([]byte(`{"id": "msg123"}`))
 	}))
 	defer server.Close()
 
@@ -338,7 +338,7 @@ func TestTeamsProvider_GetMetrics(t *testing.T) {
 
 	recipient := domain.Recipient{
 		TeamsUserID: "test-user",
-		Name: "Test User",
+		Name:        "Test User",
 	}
 
 	// Send a few messages
@@ -370,7 +370,7 @@ func TestTeamsProvider_AdaptiveCardBuilder(t *testing.T) {
 
 	recipient := domain.Recipient{
 		TeamsUserID: "test-user",
-		Name: "Test User",
+		Name:        "Test User",
 	}
 
 	notification, err := domain.NewNotification(&recipient, "Test Subject", "Test Body", domain.ChannelTeams)
