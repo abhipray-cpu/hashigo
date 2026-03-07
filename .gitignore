@@ -76,6 +76,7 @@ examples/*/dist/
 # Mock files (generated)
 **/mocks/*.go
 !**/mocks/doc.go
+!**/mocks/generate.go
 
 # Test cache
 .cache/
