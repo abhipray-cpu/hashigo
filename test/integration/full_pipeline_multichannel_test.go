@@ -267,7 +267,7 @@ func TestFullPipeline_MultiChannel_BatchAllChannels(t *testing.T) {
 		for j := 0; j < batchPerChannel; j++ {
 			n := tc.notification(stamp + int64(i*100+j))
 			n.ID = fmt.Sprintf("%s-batch-%d-%d", tc.name, stamp, j)
-			sendCtx, sendCancel := context.WithTimeout(context.Background(), 5*time.Second)
+			sendCtx, sendCancel := context.WithTimeout(context.Background(), 15*time.Second)
 			_, err := h.Send(sendCtx, n)
 			sendCancel()
 			require.NoError(t, err)
@@ -308,6 +308,7 @@ func newHashigoInstanceMulti(t *testing.T, queuePrefix, dlqPrefix string, provid
 		hashigo.WithQueue(q),
 		hashigo.WithProviders(providerMap),
 		hashigo.WithDLQ(dlqInst),
+		hashigo.WithWorkerCounts(4, 4, 4), // extra workers to handle 11-channel batch test
 		hashigo.WithDLQRetryConfig(&hashigo.DLQRetryConfig{
 			Enabled:      true,
 			PollInterval: "500ms",

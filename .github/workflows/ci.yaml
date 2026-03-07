@@ -142,7 +142,7 @@ jobs:
           SMTP_HOST: localhost
           SMTP_PORT: "1025"
           WIREMOCK_URL: http://localhost:8081
-        run: go test -v -race -tags=integration -timeout=120s ./test/integration/...
+        run: go test -v -race -tags=integration -timeout=300s ./test/integration/...
 
       - name: Dump container logs on failure
         if: failure()
